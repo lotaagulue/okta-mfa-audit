@@ -42,3 +42,12 @@ class MfaPosture:
     tier: PostureTier
     enrollments: tuple[Enrollment, ...]
     notes: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class UserPosture:
+    user_id: str
+    login: str
+    status: str
+    groups: tuple[str, ...]
+    mfa: MfaPosture
