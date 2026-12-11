@@ -15,6 +15,9 @@ import httpx
 
 MAX_WAIT_SECONDS = 60.0  # Okta rate-limit windows are one minute
 RETRYABLE_STATUSES = frozenset({429, 502, 503, 504})
+# A 429 means Okta rejected the request, so any method may retry. A 5xx on a
+# write may already have been applied, so only reads retry those.
+RETRYABLE_WRITE_STATUSES = frozenset({429})
 
 
 class OktaAPIError(Exception):
@@ -60,6 +63,15 @@ class OktaClient:
     def get(self, path: str, params: Mapping[str, str] | None = None) -> Any:
         return self._request(path, params).json()
 
+    def post(self, path: str, *, json: Any = None, params: Mapping[str, str] | None = None) -> Any:
+        return _body(self._request(path, params, method="POST", json=json))
+
+    def put(self, path: str, *, json: Any = None) -> Any:
+        return _body(self._request(path, None, method="PUT", json=json))
+
+    def delete(self, path: str) -> Any:
+        return _body(self._request(path, None, method="DELETE"))
+
     def get_paged(
         self, path: str, params: Mapping[str, str] | None = None
     ) -> Iterator[dict[str, Any]]:
@@ -73,18 +85,26 @@ class OktaClient:
             # Follow Okta's cursor URL verbatim; never rebuild it.
             response = self._request(next_url, None)
 
-    def _request(self, url: str, params: Mapping[str, str] | None) -> httpx.Response:
+    def _request(
+        self,
+        url: str,
+        params: Mapping[str, str] | None,
+        *,
+        method: str = "GET",
+        json: Any = None,
+    ) -> httpx.Response:
         if self._pending_wait:
             self._sleep(self._pending_wait)
             self._pending_wait = 0.0
+        retryable = RETRYABLE_STATUSES if method == "GET" else RETRYABLE_WRITE_STATUSES
         for attempt in range(self._max_retries + 1):
-            response = self._client.get(url, params=params)
+            response = self._client.request(method, url, params=params, json=json)
             if response.is_success:
                 if response.headers.get("X-Rate-Limit-Remaining") == "0":
                     # Window exhausted: wait before the next call instead of provoking a 429.
                     self._pending_wait = self._wait_for(response, attempt=0)
                 return response
-            if response.status_code not in RETRYABLE_STATUSES or attempt == self._max_retries:
+            if response.status_code not in retryable or attempt == self._max_retries:
                 break
             self._sleep(self._wait_for(response, attempt))
         error = _api_error(response)
@@ -115,6 +135,10 @@ class OktaClient:
             raise OktaAPIError(
                 f"refusing to follow pagination link to a different origin ({candidate.host})"
             )
+
+
+def _body(response: httpx.Response) -> Any:
+    return response.json() if response.content else None
 
 
 def _seconds_until_reset(response: httpx.Response) -> float | None:

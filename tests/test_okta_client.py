@@ -174,3 +174,35 @@ def test_other_errors_are_not_retried() -> None:
     with pytest.raises(OktaAPIError, match="500"):
         make_with(script, FakeSleep()).get("/api/v1/users")
     assert len(script.requests) == 1
+
+
+def test_writes_send_json_and_return_the_parsed_body() -> None:
+    script = Scripted(
+        httpx.Response(200, json={"id": "00uNEW"}), httpx.Response(204), httpx.Response(204)
+    )
+    client = make(script)
+
+    assert client.post("/api/v1/users", json={"profile": {}}, params={"activate": "true"}) == {
+        "id": "00uNEW"
+    }
+    assert client.put("/api/v1/groups/00g1/users/00u1") is None
+    assert client.delete("/api/v1/users/00u1") is None
+
+    post, put, delete = script.requests
+    assert (post.method, post.url.params["activate"]) == ("POST", "true")
+    assert post.headers["Content-Type"] == "application/json"
+    assert (put.method, delete.method) == ("PUT", "DELETE")
+
+
+def test_writes_retry_on_429_because_okta_did_not_apply_them() -> None:
+    sleep = FakeSleep()
+    script = Scripted(limited(reset_in=2), httpx.Response(200, json={"id": "00uNEW"}))
+    assert make_with(script, sleep).post("/api/v1/users", json={}) == {"id": "00uNEW"}
+    assert len(script.requests) == 2
+
+
+def test_writes_are_not_retried_on_5xx_because_they_may_have_been_applied() -> None:
+    script = Scripted(httpx.Response(503))
+    with pytest.raises(OktaAPIError, match="503"):
+        make_with(script, FakeSleep()).post("/api/v1/users", json={})
+    assert len(script.requests) == 1
