@@ -24,6 +24,14 @@ ASSERTION_LIFETIME_SECONDS = 300
 REFRESH_MARGIN_SECONDS = 60
 
 
+class OktaAuthError(Exception):
+    """Okta refused to issue a token.
+
+    Carries only Okta's error code and description: never the client
+    assertion, DPoP proof, access token, or key material.
+    """
+
+
 class OktaAuth(httpx.Auth):
     requires_response_body = True
 
@@ -71,6 +79,8 @@ class OktaAuth(httpx.Auth):
         if _oauth_error(token_response) == "use_dpop_nonce":
             self._dpop_nonce = token_response.headers.get("dpop-nonce")
             token_response = yield self._token_request()
+        if token_response.status_code != 200:
+            raise _token_error(token_response)
         payload = token_response.json()
         token: str = payload["access_token"]
         self._access_token = token
@@ -136,6 +146,20 @@ class OktaAuth(httpx.Auth):
         return jwt.encode(
             claims, self._private_key, algorithm="RS256", headers={"kid": self._key_id}
         )
+
+
+def _token_error(response: httpx.Response) -> OktaAuthError:
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    if isinstance(body, dict) and isinstance(body.get("error"), str):
+        description = body.get("error_description")
+        detail = f": {description}" if isinstance(description, str) else ""
+        return OktaAuthError(
+            f"Okta token request failed ({response.status_code}) {body['error']}{detail}"
+        )
+    return OktaAuthError(f"Okta token request failed with HTTP {response.status_code}")
 
 
 def _oauth_error(response: httpx.Response) -> str | None:

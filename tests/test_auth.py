@@ -4,9 +4,10 @@ from urllib.parse import parse_qs
 
 import httpx
 import jwt
+import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from okta_mfa_audit.auth import OktaAuth
+from okta_mfa_audit.auth import OktaAuth, OktaAuthError
 from tests.fake_okta import CLIENT_ID, KEY_ID, ORG_URL, TOKEN_URL, FakeClock, FakeOkta
 
 
@@ -167,3 +168,39 @@ def test_persistent_401_is_returned_after_a_single_retry(
 
     assert response.status_code == 401
     assert len(okta.api_requests) == 2
+
+
+def test_token_endpoint_error_is_raised_with_okta_reason_and_no_secrets(
+    okta: FakeOkta, client_key: rsa.RSAPrivateKey, clock: FakeClock
+) -> None:
+    okta.token_error = (401, "invalid_client", "The client_assertion signature is invalid.")
+
+    with pytest.raises(OktaAuthError) as exc:
+        make_client(okta, client_key, clock).get("/api/v1/users")
+
+    message = str(exc.value)
+    assert "invalid_client" in message
+    assert "The client_assertion signature is invalid." in message
+    [token_request] = okta.token_requests
+    for secret in (form(token_request)["client_assertion"][0], token_request.headers["DPoP"]):
+        assert secret not in message
+        assert secret not in repr(exc.value)
+    assert "PRIVATE KEY" not in message
+
+
+def test_non_json_token_endpoint_failure_reports_the_status(
+    okta: FakeOkta, client_key: rsa.RSAPrivateKey, clock: FakeClock
+) -> None:
+    okta.token_error = (503, "", "")
+    with pytest.raises(OktaAuthError, match="503"):
+        make_client(okta, client_key, clock).get("/api/v1/users")
+
+
+def test_repeated_nonce_challenge_fails_instead_of_looping(
+    okta: FakeOkta, client_key: rsa.RSAPrivateKey, clock: FakeClock
+) -> None:
+    okta.rotate_nonce_every_request = True
+
+    with pytest.raises(OktaAuthError, match="use_dpop_nonce"):
+        make_client(okta, client_key, clock).get("/api/v1/users")
+    assert len(okta.token_requests) == 2

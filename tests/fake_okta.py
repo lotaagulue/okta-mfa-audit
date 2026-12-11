@@ -44,6 +44,9 @@ class FakeOkta:
     requests: list[httpx.Request] = field(default_factory=list)
     valid_tokens: set[str] = field(default_factory=set)
     reject_all_tokens: bool = False
+    # When set, the token endpoint fails with this (status, error, description).
+    token_error: tuple[int, str, str] | None = None
+    rotate_nonce_every_request: bool = False
     _token_counter: itertools.count[int] = field(default_factory=lambda: itertools.count(1))
 
     @property
@@ -71,6 +74,13 @@ class FakeOkta:
         return httpx.Response(404, json={"errorCode": "E0000022"})
 
     def _token(self, request: httpx.Request) -> httpx.Response:
+        if self.token_error is not None:
+            status, error, description = self.token_error
+            if not error:
+                return httpx.Response(status, text="upstream unavailable")
+            return _oauth_error(status, error, description)
+        if self.rotate_nonce_every_request:
+            self.dpop_nonce = f"{self.dpop_nonce}+"
         proof = request.headers.get("DPoP")
         if proof is None:
             return _oauth_error(400, "invalid_dpop_proof", "The DPoP proof JWT header is missing.")
