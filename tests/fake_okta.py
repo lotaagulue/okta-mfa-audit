@@ -56,8 +56,12 @@ class FakeOkta:
     _token_counter: itertools.count[int] = field(default_factory=lambda: itertools.count(1))
 
     @property
+    def token_url(self) -> str:
+        return f"{self.org_url}/oauth2/v1/token"
+
+    @property
     def token_requests(self) -> list[httpx.Request]:
-        return [r for r in self.requests if str(r.url) == TOKEN_URL]
+        return [r for r in self.requests if str(r.url) == self.token_url]
 
     @property
     def api_requests(self) -> list[httpx.Request]:
@@ -66,6 +70,16 @@ class FakeOkta:
     def transport(self) -> httpx.MockTransport:
         return httpx.MockTransport(self._handle)
 
+    def token_only_transport(self, api: httpx.MockTransport) -> httpx.MockTransport:
+        """Issue tokens here; send every API call to another fake (e.g. FakeOrg)."""
+
+        def route(request: httpx.Request) -> httpx.Response:
+            if str(request.url) == self.token_url:
+                return self._handle(request)
+            return api.handle_request(request)
+
+        return httpx.MockTransport(route)
+
     def _handle(self, request: httpx.Request) -> httpx.Response:
         # Snapshot: clients may re-sign and resend the same Request object.
         self.requests.append(
@@ -73,7 +87,7 @@ class FakeOkta:
                 request.method, request.url, headers=request.headers.copy(), content=request.read()
             )
         )
-        if str(request.url) == TOKEN_URL:
+        if str(request.url) == self.token_url:
             return self._token(request)
         if request.url.path.startswith("/api/"):
             return self._api(request)

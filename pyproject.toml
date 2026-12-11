@@ -16,6 +16,7 @@ dependencies = [
 
 [project.scripts]
 okta-mfa-audit = "okta_mfa_audit.cli:main"
+okta-mfa-audit-seed = "okta_mfa_audit.seed_cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]

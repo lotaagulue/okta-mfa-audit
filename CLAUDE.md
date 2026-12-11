@@ -30,6 +30,7 @@ uv run okta-mfa-audit --help  # CLI
 uv run okta-mfa-audit check-auth                       # verify reader app (no user data)
 uv run okta-mfa-audit report --max-risky 0 \
   --require-phr-group Admins                            # exit 0 pass / 1 breach / 2 error
+uv run okta-mfa-audit-seed [--apply] [--teardown]     # dev-org test users (dry run default)
 uv run python scripts/record_fixtures.py <name> [--from-raw]  # dev org -> sanitized fixture
 ```
 
@@ -49,6 +50,10 @@ uv run python scripts/record_fixtures.py <name> [--from-raw]  # dev org -> sanit
   an ID; Okta Verify's do not. Classification table: `classify.py`.
 - Follow `Link: rel="next"` URLs verbatim; never build cursors.
 - Integrator Free Plan caps the org at 10 active users; seed data must fit.
+- Seeder (`seed.py`, own app + `OKTA_SEED_*`) refuses any host but
+  `integrator-N`/`dev-N.okta.com`, touches only `mfa-audit-seed-*@example.com`,
+  and can't create passkeys/FastPass (browser/device only). Google TOTP must be
+  activated with a computed code; only sms/call/email auto-activate.
 - `pytest-httpx` does not support httpx 0.29; use `httpx.MockTransport`.
 - Auth is DPoP with an **ephemeral per-process key** (`auth.py`), separate from
   the client-assertion key. Resource-request proofs carry `ath` and no nonce
