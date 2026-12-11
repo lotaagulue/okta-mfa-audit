@@ -235,6 +235,10 @@ class FakeOrg:
 
     def _enroll_phone(self, _r: httpx.Request, body: Any, uid: str) -> httpx.Response:
         phone = next(a for a in self.authenticators if a["key"] == "phone_number")
+        if phone["status"] != "ACTIVE":  # observed live
+            return _error(
+                404, "E0000007", f"Not found: Resource not found: {phone['id']} (Authenticator)"
+            )
         if body.get("authenticatorId") != phone["id"] or not body.get("profile", {}).get(
             "phoneNumber"
         ):

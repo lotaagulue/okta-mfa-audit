@@ -116,14 +116,15 @@ def apply_seed(
     for s in SEED_USERS:
         if s not in missing:
             log(f"exists   {login_for(s.slug)} (left unchanged)")
+    authenticators = okta.get("/api/v1/authenticators")
+    _check_authenticators_active(authenticators, missing)
+    authenticator_ids = {str(a.get("key")): str(a.get("id")) for a in authenticators}
+
     manual_password = ""  # only used when a hand-enrolled user is missing, so it gets set
     if any(s.manual_step for s in missing):
         manual_password = prompt_password()
         _check_manual_password(manual_password)
 
-    authenticator_ids = {
-        str(a.get("key")): str(a.get("id")) for a in okta.get("/api/v1/authenticators")
-    }
     groups = {name: _ensure_group(okta, name, log) for name in (SEED_GROUP, ADMINS_GROUP)}
     for s in missing:
         password = manual_password if s.manual_step else _random_password()
@@ -152,6 +153,24 @@ def apply_seed(
     for s in SEED_USERS:
         if s.manual_step:
             log(f"todo     {login_for(s.slug)}: {s.manual_step}")
+
+
+# Authenticator each seed factor needs. Email is auto-enrolled by Okta, but it
+# still has to exist (it may be recovery-only; that's fine for seeding).
+_FACTOR_AUTHENTICATOR = {"sms": "phone_number", "totp": "google_otp", "email": "okta_email"}
+
+
+def _check_authenticators_active(
+    authenticators: list[dict[str, Any]], missing: list[SeedUser]
+) -> None:
+    status = {str(a.get("key")): a.get("status") for a in authenticators}
+    needed = sorted({_FACTOR_AUTHENTICATOR[f] for s in missing for f in s.factors})
+    inactive = [key for key in needed if status.get(key) != "ACTIVE"]
+    if inactive:
+        raise ConfigError(
+            f"activate these authenticators first ({', '.join(inactive)}): Admin Console → "
+            "Security → Authenticators → Actions → Activate; nothing was changed"
+        )
 
 
 def _find_user(okta: OktaClient, login: str) -> dict[str, Any] | None:

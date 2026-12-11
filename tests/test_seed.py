@@ -252,3 +252,18 @@ def test_sms_uses_the_identity_engine_phone_enrollment_endpoint() -> None:
     phone_posts = [r for r in org.writes if r.url.path.endswith("/authenticator-enrollments/phone")]
     assert len(phone_posts) == 2  # sms and suspended users
     assert json.loads(phone_posts[0].content)["authenticatorId"] == "autPHONE"
+
+
+@pytest.mark.parametrize("key", ["phone_number", "google_otp"])
+def test_inactive_authenticator_needed_by_the_plan_stops_before_any_write(key: str) -> None:
+    org = FakeOrg()
+    for authenticator in org.authenticators:
+        if authenticator["key"] == key:
+            authenticator["status"] = "INACTIVE"
+    prompt = Prompt()
+
+    with pytest.raises(ConfigError, match=f"{key}.*Security → Authenticators"):
+        seed(org, prompt)
+
+    assert org.writes == []
+    assert prompt.calls == 0, "fail before asking for a password"
