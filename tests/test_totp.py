@@ -3,7 +3,7 @@ import pytest
 from okta_mfa_audit.seed import totp
 
 # RFC 6238 Appendix B, SHA-1, secret = ASCII "12345678901234567890" (base32 below)
-RFC_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+RFC_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"  # gitleaks:allow (public RFC 6238 test vector)
 
 
 @pytest.mark.parametrize(
