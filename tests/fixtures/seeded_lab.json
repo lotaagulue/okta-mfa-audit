@@ -1,0 +1,2760 @@
+[
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/authenticators",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "500"
+      ],
+      "x-rate-limit-remaining": [
+        "499"
+      ],
+      "x-rate-limit-reset": [
+        "1796975650"
+      ]
+    },
+    "body": [
+      {
+        "type": "email",
+        "id": "autFAKExxxxxxxxx0001",
+        "key": "okta_email",
+        "status": "ACTIVE",
+        "name": "Email",
+        "created": "2026-12-11T03:57:06.000Z",
+        "lastUpdated": "2026-12-11T03:57:06.000Z",
+        "settings": {
+          "allowedFor": "recovery",
+          "tokenLifetimeInMinutes": 5
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0001",
+            "hints": {
+              "allow": [
+                "GET",
+                "PUT"
+              ]
+            }
+          },
+          "deactivate": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0001/lifecycle/deactivate",
+            "hints": {
+              "allow": [
+                "POST"
+              ]
+            }
+          },
+          "methods": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0001/methods",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "app",
+        "id": "autFAKExxxxxxxxx0002",
+        "key": "google_otp",
+        "status": "ACTIVE",
+        "name": "Google Authenticator",
+        "created": "2026-12-11T04:40:20.000Z",
+        "lastUpdated": "2026-12-11T04:40:20.000Z",
+        "settings": {},
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0002",
+            "hints": {
+              "allow": [
+                "GET",
+                "PUT"
+              ]
+            }
+          },
+          "deactivate": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0002/lifecycle/deactivate",
+            "hints": {
+              "allow": [
+                "POST"
+              ]
+            }
+          },
+          "methods": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0002/methods",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "app",
+        "id": "autFAKExxxxxxxxx0003",
+        "key": "okta_verify",
+        "status": "ACTIVE",
+        "name": "Okta Verify",
+        "created": "2026-12-11T03:57:07.000Z",
+        "lastUpdated": "2026-12-11T03:57:08.000Z",
+        "settings": {
+          "compliance": {
+            "fips": "OPTIONAL"
+          },
+          "channelBinding": {
+            "style": "NUMBER_CHALLENGE",
+            "required": "NEVER"
+          },
+          "userVerification": "PREFERRED",
+          "userVerificationMethods": [
+            "PIN",
+            "BIOMETRICS"
+          ],
+          "appInstanceId": ""
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0003",
+            "hints": {
+              "allow": [
+                "GET",
+                "PUT"
+              ]
+            }
+          },
+          "deactivate": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0003/lifecycle/deactivate",
+            "hints": {
+              "allow": [
+                "POST"
+              ]
+            }
+          },
+          "methods": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0003/methods",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          },
+          "enroll": {
+            "href": "https://example.okta.com/idp/authenticators",
+            "hints": {
+              "allow": [
+                "POST"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "security_key",
+        "id": "autFAKExxxxxxxxx0004",
+        "key": "webauthn",
+        "status": "ACTIVE",
+        "name": "Passkeys",
+        "created": "2026-12-11T03:57:06.000Z",
+        "lastUpdated": "2026-12-11T03:57:06.000Z",
+        "_links": {
+          "aaguids": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0004/aaguids",
+            "hints": {
+              "allow": [
+                "GET",
+                "POST"
+              ]
+            }
+          },
+          "self": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0004",
+            "hints": {
+              "allow": [
+                "GET",
+                "PUT"
+              ]
+            }
+          },
+          "deactivate": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0004/lifecycle/deactivate",
+            "hints": {
+              "allow": [
+                "POST"
+              ]
+            }
+          },
+          "methods": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0004/methods",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "password",
+        "id": "autFAKExxxxxxxxx0005",
+        "key": "okta_password",
+        "status": "ACTIVE",
+        "name": "Password",
+        "created": "2026-12-11T03:57:06.000Z",
+        "lastUpdated": "2026-12-11T03:57:06.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0005",
+            "hints": {
+              "allow": [
+                "GET",
+                "PUT"
+              ]
+            }
+          },
+          "methods": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0005/methods",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "phone",
+        "id": "autFAKExxxxxxxxx0006",
+        "key": "phone_number",
+        "status": "INACTIVE",
+        "name": "Phone",
+        "created": "2026-12-11T03:57:06.000Z",
+        "lastUpdated": "2026-12-11T03:57:06.000Z",
+        "settings": {
+          "allowedFor": "any"
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0006",
+            "hints": {
+              "allow": [
+                "GET",
+                "PUT"
+              ]
+            }
+          },
+          "activate": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0006/lifecycle/activate",
+            "hints": {
+              "allow": [
+                "POST"
+              ]
+            }
+          },
+          "methods": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0006/methods",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "security_question",
+        "id": "autFAKExxxxxxxxx0007",
+        "key": "security_question",
+        "status": "INACTIVE",
+        "name": "Security Question",
+        "created": "2026-12-11T03:57:06.000Z",
+        "lastUpdated": "2026-12-11T03:57:06.000Z",
+        "settings": {
+          "allowedFor": "recovery"
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0007",
+            "hints": {
+              "allow": [
+                "GET",
+                "PUT"
+              ]
+            }
+          },
+          "activate": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0007/lifecycle/activate",
+            "hints": {
+              "allow": [
+                "POST"
+              ]
+            }
+          },
+          "methods": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0007/methods",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "tac",
+        "id": "autFAKExxxxxxxxx0008",
+        "key": "tac",
+        "status": "ACTIVE",
+        "name": "Temporary Access Code",
+        "created": "2026-12-11T04:39:48.000Z",
+        "lastUpdated": "2026-12-11T04:39:48.000Z",
+        "provider": {
+          "type": "TAC",
+          "configuration": {
+            "length": 8,
+            "minTtl": 10,
+            "maxTtl": 30,
+            "defaultTtl": 30,
+            "multiUseAllowed": false,
+            "complexity": {
+              "numbers": true,
+              "letters": true,
+              "specialCharacters": true
+            }
+          }
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0008",
+            "hints": {
+              "allow": [
+                "GET",
+                "PUT"
+              ]
+            }
+          },
+          "deactivate": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0008/lifecycle/deactivate",
+            "hints": {
+              "allow": [
+                "POST"
+              ]
+            }
+          },
+          "methods": {
+            "href": "https://example.okta.com/api/v1/authenticators/autFAKExxxxxxxxx0008/methods",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users?limit=2",
+    "status": 200,
+    "headers": {
+      "link": [
+        "<https://example.okta.com/api/v1/users?limit=2>; rel=\"self\"",
+        "<https://example.okta.com/api/v1/users?after=200uFAKExxxxxxxxx0011&limit=2>; rel=\"next\""
+      ],
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "299"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "00uFAKExxxxxxxxx0009",
+        "status": "STAGED",
+        "created": "2026-12-11T07:46:25.000Z",
+        "activated": null,
+        "statusChanged": null,
+        "lastLogin": null,
+        "lastUpdated": "2026-12-11T07:46:25.000Z",
+        "passwordChanged": null,
+        "type": {
+          "id": "otyFAKExxxxxxxxx0010"
+        },
+        "profile": {
+          "firstName": "Seed",
+          "lastName": "Staged",
+          "login": "mfa-audit-seed-staged@example.com",
+          "email": "user1@example.com"
+        },
+        "credentials": {
+          "provider": {
+            "type": "OKTA",
+            "name": "OKTA"
+          }
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0009"
+          }
+        }
+      },
+      {
+        "id": "00uFAKExxxxxxxxx0011",
+        "status": "ACTIVE",
+        "created": "2026-12-11T03:57:05.000Z",
+        "activated": "2026-12-11T03:57:05.000Z",
+        "statusChanged": "2026-12-11T03:59:44.000Z",
+        "lastLogin": "2026-12-11T07:33:35.000Z",
+        "lastUpdated": "2026-12-11T07:23:47.000Z",
+        "passwordChanged": "2026-12-11T03:59:44.000Z",
+        "type": {
+          "id": "otyFAKExxxxxxxxx0010"
+        },
+        "profile": {
+          "firstName": "Test",
+          "lastName": "User2",
+          "login": "user2@example.com",
+          "email": "user2@example.com"
+        },
+        "credentials": {
+          "password": {},
+          "provider": {
+            "type": "OKTA",
+            "name": "OKTA"
+          }
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users?after=200uFAKExxxxxxxxx0011&limit=2",
+    "status": 200,
+    "headers": {
+      "link": [
+        "<https://example.okta.com/api/v1/users?after=200uFAKExxxxxxxxx0011&limit=2>; rel=\"self\"",
+        "<https://example.okta.com/api/v1/users?after=200uFAKExxxxxxxxx0013&limit=2>; rel=\"next\""
+      ],
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "298"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "00uFAKExxxxxxxxx0012",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:46:27.000Z",
+        "activated": "2026-12-11T07:46:27.000Z",
+        "statusChanged": "2026-12-11T07:46:27.000Z",
+        "lastLogin": "2026-12-11T07:47:53.000Z",
+        "lastUpdated": "2026-12-11T07:46:27.000Z",
+        "passwordChanged": "2026-12-11T07:46:27.000Z",
+        "type": {
+          "id": "otyFAKExxxxxxxxx0010"
+        },
+        "profile": {
+          "firstName": "Seed",
+          "lastName": "Passkey",
+          "login": "mfa-audit-seed-passkey@example.com",
+          "email": "user3@example.com"
+        },
+        "credentials": {
+          "password": {},
+          "provider": {
+            "type": "OKTA",
+            "name": "OKTA"
+          }
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0012"
+          }
+        }
+      },
+      {
+        "id": "00uFAKExxxxxxxxx0013",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:46:28.000Z",
+        "activated": "2026-12-11T07:46:28.000Z",
+        "statusChanged": "2026-12-11T07:46:28.000Z",
+        "lastLogin": "2026-12-11T07:49:37.000Z",
+        "lastUpdated": "2026-12-11T07:46:28.000Z",
+        "passwordChanged": "2026-12-11T07:46:28.000Z",
+        "type": {
+          "id": "otyFAKExxxxxxxxx0010"
+        },
+        "profile": {
+          "firstName": "Seed",
+          "lastName": "Fastpass",
+          "login": "mfa-audit-seed-fastpass@example.com",
+          "email": "user4@example.com"
+        },
+        "credentials": {
+          "password": {},
+          "provider": {
+            "type": "OKTA",
+            "name": "OKTA"
+          }
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users?after=200uFAKExxxxxxxxx0013&limit=2",
+    "status": 200,
+    "headers": {
+      "link": [
+        "<https://example.okta.com/api/v1/users?after=200uFAKExxxxxxxxx0013&limit=2>; rel=\"self\"",
+        "<https://example.okta.com/api/v1/users?after=200uFAKExxxxxxxxx0015&limit=2>; rel=\"next\""
+      ],
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "297"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "00uFAKExxxxxxxxx0014",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:46:22.000Z",
+        "activated": "2026-12-11T07:46:23.000Z",
+        "statusChanged": "2026-12-11T07:46:23.000Z",
+        "lastLogin": null,
+        "lastUpdated": "2026-12-11T07:46:23.000Z",
+        "passwordChanged": "2026-12-11T07:46:23.000Z",
+        "type": {
+          "id": "otyFAKExxxxxxxxx0010"
+        },
+        "profile": {
+          "firstName": "Seed",
+          "lastName": "Totp",
+          "login": "mfa-audit-seed-totp@example.com",
+          "email": "user5@example.com"
+        },
+        "credentials": {
+          "password": {},
+          "provider": {
+            "type": "OKTA",
+            "name": "OKTA"
+          }
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0014"
+          }
+        }
+      },
+      {
+        "id": "00uFAKExxxxxxxxx0015",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:46:19.000Z",
+        "activated": "2026-12-11T07:46:20.000Z",
+        "statusChanged": "2026-12-11T07:46:20.000Z",
+        "lastLogin": null,
+        "lastUpdated": "2026-12-11T07:46:20.000Z",
+        "passwordChanged": "2026-12-11T07:46:20.000Z",
+        "type": {
+          "id": "otyFAKExxxxxxxxx0010"
+        },
+        "profile": {
+          "firstName": "Seed",
+          "lastName": "No Mfa",
+          "login": "mfa-audit-seed-no-mfa@example.com",
+          "email": "user6@example.com"
+        },
+        "credentials": {
+          "password": {},
+          "provider": {
+            "type": "OKTA",
+            "name": "OKTA"
+          }
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0015"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users?after=200uFAKExxxxxxxxx0015&limit=2",
+    "status": 200,
+    "headers": {
+      "link": [
+        "<https://example.okta.com/api/v1/users?after=200uFAKExxxxxxxxx0015&limit=2>; rel=\"self\""
+      ],
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "296"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "00uFAKExxxxxxxxx0016",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:46:21.000Z",
+        "activated": "2026-12-11T07:46:21.000Z",
+        "statusChanged": "2026-12-11T07:46:21.000Z",
+        "lastLogin": null,
+        "lastUpdated": "2026-12-11T07:46:21.000Z",
+        "passwordChanged": "2026-12-11T07:46:21.000Z",
+        "type": {
+          "id": "otyFAKExxxxxxxxx0010"
+        },
+        "profile": {
+          "firstName": "Seed",
+          "lastName": "Email Only",
+          "login": "mfa-audit-seed-email-only@example.com",
+          "email": "user7@example.com"
+        },
+        "credentials": {
+          "password": {},
+          "provider": {
+            "type": "OKTA",
+            "name": "OKTA"
+          }
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0016"
+          }
+        }
+      },
+      {
+        "id": "00uFAKExxxxxxxxx0017",
+        "status": "SUSPENDED",
+        "created": "2026-12-11T07:46:25.000Z",
+        "activated": "2026-12-11T07:46:26.000Z",
+        "statusChanged": "2026-12-11T07:46:26.000Z",
+        "lastLogin": null,
+        "lastUpdated": "2026-12-11T07:46:26.000Z",
+        "passwordChanged": "2026-12-11T07:46:26.000Z",
+        "type": {
+          "id": "otyFAKExxxxxxxxx0010"
+        },
+        "profile": {
+          "firstName": "Seed",
+          "lastName": "Suspended",
+          "login": "mfa-audit-seed-suspended@example.com",
+          "email": "user8@example.com"
+        },
+        "credentials": {
+          "password": {},
+          "provider": {
+            "type": "OKTA",
+            "name": "OKTA"
+          }
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0017"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0009/groups",
+    "status": 200,
+    "headers": {
+      "link": [
+        "<https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0009/groups?limit=200>; rel=\"self\""
+      ],
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "295"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "00gFAKExxxxxxxxx0018",
+        "created": "2026-12-11T03:57:02.000Z",
+        "lastUpdated": "2026-12-11T03:57:02.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:40:52.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "BUILT_IN",
+        "profile": {
+          "name": "Everyone",
+          "description": "All users in your organization"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/apps"
+          }
+        }
+      },
+      {
+        "id": "00gFAKExxxxxxxxx0019",
+        "created": "2026-12-11T07:46:18.000Z",
+        "lastUpdated": "2026-12-11T07:46:18.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:46:29.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "OKTA_GROUP",
+        "profile": {
+          "name": "MFA Audit Seed",
+          "description": "Created by okta-mfa-audit seed; safe to delete"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0019/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0019/apps"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0009/authenticator-enrollments",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "294"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "eaeFAKExxxxxxxxx0020",
+        "type": "email",
+        "key": "okta_email",
+        "name": "Email",
+        "status": "ACTIVE",
+        "profile": {
+          "email": "<redacted email>"
+        },
+        "created": "2026-12-11T07:46:25.000Z",
+        "lastUpdated": "2026-12-11T07:46:25.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0009/authenticatorEnrollments/eaeFAKExxxxxxxxx0020",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0009",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0009/factors",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "293"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": []
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/groups",
+    "status": 200,
+    "headers": {
+      "link": [
+        "<https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/groups?limit=200>; rel=\"self\""
+      ],
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "292"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "00gFAKExxxxxxxxx0018",
+        "created": "2026-12-11T03:57:02.000Z",
+        "lastUpdated": "2026-12-11T03:57:02.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:40:52.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "BUILT_IN",
+        "profile": {
+          "name": "Everyone",
+          "description": "All users in your organization"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/apps"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/authenticator-enrollments",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "291"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "laeFAKExxxxxxxxx0021",
+        "type": "password",
+        "key": "okta_password",
+        "name": "Password",
+        "status": "ACTIVE",
+        "created": "2026-12-11T03:57:05.000Z",
+        "lastUpdated": "2026-12-11T03:59:44.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/authenticatorEnrollments/laeFAKExxxxxxxxx0021",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "fwfFAKExxxxxxxxx0022",
+        "type": "security_key",
+        "key": "webauthn",
+        "name": "iCloud Keychain",
+        "status": "ACTIVE",
+        "profile": {
+          "aaguid": "fbfc3007-154e-4ecc-8c0b-6e020557d7bd",
+          "transports": "internal,hybrid"
+        },
+        "created": "2026-12-11T04:00:01.000Z",
+        "lastUpdated": "2026-12-11T04:00:01.000Z",
+        "lastVerified": "2026-12-11T07:17:32.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/authenticatorEnrollments/fwfFAKExxxxxxxxx0022",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "eaeFAKExxxxxxxxx0023",
+        "type": "email",
+        "key": "okta_email",
+        "name": "Email",
+        "status": "ACTIVE",
+        "profile": {
+          "email": "<redacted email>"
+        },
+        "created": "2026-12-11T03:57:06.000Z",
+        "lastUpdated": "2026-12-11T03:57:06.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/authenticatorEnrollments/eaeFAKExxxxxxxxx0023",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "pfdFAKExxxxxxxxx0024",
+        "type": "app",
+        "key": "okta_verify",
+        "name": "Okta Verify",
+        "status": "ACTIVE",
+        "profile": {
+          "deviceName": "<redacted deviceName>"
+        },
+        "created": "2026-12-11T04:35:14.000Z",
+        "lastUpdated": "2026-12-11T04:35:14.000Z",
+        "lastVerified": "2026-12-11T04:35:18.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/authenticatorEnrollments/pfdFAKExxxxxxxxx0024",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "uftFAKExxxxxxxxx0025",
+        "type": "app",
+        "key": "google_otp",
+        "name": "Google Authenticator",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:09:06.000Z",
+        "lastUpdated": "2026-12-11T07:09:06.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/authenticatorEnrollments/uftFAKExxxxxxxxx0025",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/factors",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "290"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "crpFAKExxxxxxxxx0026",
+        "factorType": "signed_nonce",
+        "provider": "OKTA",
+        "vendorName": "OKTA",
+        "status": "ACTIVE",
+        "created": "2026-12-11T04:35:14.000Z",
+        "lastUpdated": "2026-12-11T04:35:14.000Z",
+        "profile": {
+          "credentialId": "<redacted credentialId>",
+          "deviceType": "SmartPhone_IPhone",
+          "name": "<redacted name>",
+          "platform": "IOS",
+          "version": "<redacted version>",
+          "keys": [
+            {
+              "kty": "EC",
+              "use": "sig",
+              "kid": "default",
+              "jwkType": "proofOfPossession",
+              "x": "<redacted x>",
+              "y": "<redacted y>",
+              "crv": "P-256"
+            },
+            {
+              "kty": "EC",
+              "use": "sig",
+              "kid": "default",
+              "jwkType": "userVerification",
+              "x": "<redacted x>",
+              "y": "<redacted y>",
+              "crv": "P-256"
+            },
+            {
+              "kty": "EC",
+              "use": "sig",
+              "kid": "default",
+              "jwkType": "userVerificationBioOrPin",
+              "x": "<redacted x>",
+              "y": "<redacted y>",
+              "crv": "P-256"
+            }
+          ]
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/factors/crpFAKExxxxxxxxx0026",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "uftFAKExxxxxxxxx0025",
+        "factorType": "token:software:totp",
+        "provider": "GOOGLE",
+        "vendorName": "GOOGLE",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:09:06.000Z",
+        "lastUpdated": "2026-12-11T07:09:06.000Z",
+        "profile": {
+          "credentialId": "<redacted credentialId>"
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/factors/uftFAKExxxxxxxxx0025",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "verify": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/factors/uftFAKExxxxxxxxx0025/verify",
+            "hints": {
+              "allow": [
+                "POST"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "fwfFAKExxxxxxxxx0022",
+        "factorType": "webauthn",
+        "provider": "FIDO",
+        "vendorName": "FIDO",
+        "status": "ACTIVE",
+        "created": "2026-12-11T04:00:01.000Z",
+        "lastVerified": "2026-12-11T07:17:32.000Z",
+        "lastUpdated": "2026-12-11T04:00:01.000Z",
+        "profile": {
+          "credentialId": "<redacted credentialId>",
+          "appId": null,
+          "version": null,
+          "authenticatorName": "iCloud Keychain",
+          "presetPinAvailable": null,
+          "fulfillmentProvider": null
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/factors/fwfFAKExxxxxxxxx0022",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "verify": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/factors/fwfFAKExxxxxxxxx0022/verify",
+            "hints": {
+              "allow": [
+                "POST"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "ostFAKExxxxxxxxx0027",
+        "factorType": "token:software:totp",
+        "provider": "OKTA",
+        "vendorName": "OKTA",
+        "status": "ACTIVE",
+        "created": "2026-12-11T04:35:14.000Z",
+        "lastUpdated": "2026-12-11T04:35:14.000Z",
+        "profile": {
+          "credentialId": "<redacted credentialId>"
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/factors/ostFAKExxxxxxxxx0027",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "verify": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011/factors/ostFAKExxxxxxxxx0027/verify",
+            "hints": {
+              "allow": [
+                "POST"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0011",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0012/groups",
+    "status": 200,
+    "headers": {
+      "link": [
+        "<https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0012/groups?limit=200>; rel=\"self\""
+      ],
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "289"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "00gFAKExxxxxxxxx0018",
+        "created": "2026-12-11T03:57:02.000Z",
+        "lastUpdated": "2026-12-11T03:57:02.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:40:52.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "BUILT_IN",
+        "profile": {
+          "name": "Everyone",
+          "description": "All users in your organization"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/apps"
+          }
+        }
+      },
+      {
+        "id": "00gFAKExxxxxxxxx0019",
+        "created": "2026-12-11T07:46:18.000Z",
+        "lastUpdated": "2026-12-11T07:46:18.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:46:29.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "OKTA_GROUP",
+        "profile": {
+          "name": "MFA Audit Seed",
+          "description": "Created by okta-mfa-audit seed; safe to delete"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0019/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0019/apps"
+          }
+        }
+      },
+      {
+        "id": "00gFAKExxxxxxxxx0028",
+        "created": "2026-12-11T07:46:19.000Z",
+        "lastUpdated": "2026-12-11T07:46:19.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:46:29.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "OKTA_GROUP",
+        "profile": {
+          "name": "MFA Audit Seed Admins",
+          "description": "Created by okta-mfa-audit seed; safe to delete"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0028/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0028/apps"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0012/authenticator-enrollments",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "288"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "laeFAKExxxxxxxxx0029",
+        "type": "password",
+        "key": "okta_password",
+        "name": "Password",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:46:27.000Z",
+        "lastUpdated": "2026-12-11T07:46:27.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0012/authenticatorEnrollments/laeFAKExxxxxxxxx0029",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0012",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "fwfFAKExxxxxxxxx0030",
+        "type": "security_key",
+        "key": "webauthn",
+        "name": "iCloud Keychain",
+        "status": "ACTIVE",
+        "profile": {
+          "aaguid": "fbfc3007-154e-4ecc-8c0b-6e020557d7bd",
+          "transports": "internal,hybrid"
+        },
+        "created": "2026-12-11T07:47:51.000Z",
+        "lastUpdated": "2026-12-11T07:47:51.000Z",
+        "lastVerified": "2026-12-11T07:47:51.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0012/authenticatorEnrollments/fwfFAKExxxxxxxxx0030",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0012",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "eaeFAKExxxxxxxxx0031",
+        "type": "email",
+        "key": "okta_email",
+        "name": "Email",
+        "status": "ACTIVE",
+        "profile": {
+          "email": "<redacted email>"
+        },
+        "created": "2026-12-11T07:46:27.000Z",
+        "lastUpdated": "2026-12-11T07:46:27.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0012/authenticatorEnrollments/eaeFAKExxxxxxxxx0031",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0012",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0012/factors",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "287"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "fwfFAKExxxxxxxxx0030",
+        "factorType": "webauthn",
+        "provider": "FIDO",
+        "vendorName": "FIDO",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:47:51.000Z",
+        "lastVerified": "2026-12-11T07:47:51.000Z",
+        "lastUpdated": "2026-12-11T07:47:51.000Z",
+        "profile": {
+          "credentialId": "<redacted credentialId>",
+          "appId": null,
+          "version": null,
+          "authenticatorName": "iCloud Keychain",
+          "presetPinAvailable": null,
+          "fulfillmentProvider": null
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0012/factors/fwfFAKExxxxxxxxx0030",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "verify": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0012/factors/fwfFAKExxxxxxxxx0030/verify",
+            "hints": {
+              "allow": [
+                "POST"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0012",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013/groups",
+    "status": 200,
+    "headers": {
+      "link": [
+        "<https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013/groups?limit=200>; rel=\"self\""
+      ],
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "286"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "00gFAKExxxxxxxxx0018",
+        "created": "2026-12-11T03:57:02.000Z",
+        "lastUpdated": "2026-12-11T03:57:02.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:40:52.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "BUILT_IN",
+        "profile": {
+          "name": "Everyone",
+          "description": "All users in your organization"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/apps"
+          }
+        }
+      },
+      {
+        "id": "00gFAKExxxxxxxxx0019",
+        "created": "2026-12-11T07:46:18.000Z",
+        "lastUpdated": "2026-12-11T07:46:18.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:46:29.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "OKTA_GROUP",
+        "profile": {
+          "name": "MFA Audit Seed",
+          "description": "Created by okta-mfa-audit seed; safe to delete"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0019/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0019/apps"
+          }
+        }
+      },
+      {
+        "id": "00gFAKExxxxxxxxx0028",
+        "created": "2026-12-11T07:46:19.000Z",
+        "lastUpdated": "2026-12-11T07:46:19.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:46:29.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "OKTA_GROUP",
+        "profile": {
+          "name": "MFA Audit Seed Admins",
+          "description": "Created by okta-mfa-audit seed; safe to delete"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0028/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0028/apps"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013/authenticator-enrollments",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "285"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "laeFAKExxxxxxxxx0032",
+        "type": "password",
+        "key": "okta_password",
+        "name": "Password",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:46:28.000Z",
+        "lastUpdated": "2026-12-11T07:46:28.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013/authenticatorEnrollments/laeFAKExxxxxxxxx0032",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "eaeFAKExxxxxxxxx0033",
+        "type": "email",
+        "key": "okta_email",
+        "name": "Email",
+        "status": "ACTIVE",
+        "profile": {
+          "email": "<redacted email>"
+        },
+        "created": "2026-12-11T07:46:28.000Z",
+        "lastUpdated": "2026-12-11T07:46:28.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013/authenticatorEnrollments/eaeFAKExxxxxxxxx0033",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "pfdFAKExxxxxxxxx0034",
+        "type": "app",
+        "key": "okta_verify",
+        "name": "Okta Verify",
+        "status": "ACTIVE",
+        "profile": {
+          "deviceName": "<redacted deviceName>"
+        },
+        "created": "2026-12-11T07:49:28.000Z",
+        "lastUpdated": "2026-12-11T07:49:28.000Z",
+        "lastVerified": "2026-12-11T07:49:29.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013/authenticatorEnrollments/pfdFAKExxxxxxxxx0034",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013/factors",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "284"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "crpFAKExxxxxxxxx0035",
+        "factorType": "signed_nonce",
+        "provider": "OKTA",
+        "vendorName": "OKTA",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:49:28.000Z",
+        "lastUpdated": "2026-12-11T07:49:28.000Z",
+        "profile": {
+          "credentialId": "<redacted credentialId>",
+          "deviceType": "SmartPhone_IPhone",
+          "name": "<redacted name>",
+          "platform": "IOS",
+          "version": "<redacted version>",
+          "keys": [
+            {
+              "kty": "EC",
+              "use": "sig",
+              "kid": "default",
+              "jwkType": "proofOfPossession",
+              "x": "<redacted x>",
+              "y": "<redacted y>",
+              "crv": "P-256"
+            },
+            {
+              "kty": "EC",
+              "use": "sig",
+              "kid": "default",
+              "jwkType": "userVerification",
+              "x": "<redacted x>",
+              "y": "<redacted y>",
+              "crv": "P-256"
+            },
+            {
+              "kty": "EC",
+              "use": "sig",
+              "kid": "default",
+              "jwkType": "userVerificationBioOrPin",
+              "x": "<redacted x>",
+              "y": "<redacted y>",
+              "crv": "P-256"
+            }
+          ]
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013/factors/crpFAKExxxxxxxxx0035",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "ostFAKExxxxxxxxx0036",
+        "factorType": "token:software:totp",
+        "provider": "OKTA",
+        "vendorName": "OKTA",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:49:28.000Z",
+        "lastUpdated": "2026-12-11T07:49:28.000Z",
+        "profile": {
+          "credentialId": "<redacted credentialId>"
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013/factors/ostFAKExxxxxxxxx0036",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "verify": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013/factors/ostFAKExxxxxxxxx0036/verify",
+            "hints": {
+              "allow": [
+                "POST"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0013",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0014/groups",
+    "status": 200,
+    "headers": {
+      "link": [
+        "<https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0014/groups?limit=200>; rel=\"self\""
+      ],
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "283"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "00gFAKExxxxxxxxx0018",
+        "created": "2026-12-11T03:57:02.000Z",
+        "lastUpdated": "2026-12-11T03:57:02.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:40:52.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "BUILT_IN",
+        "profile": {
+          "name": "Everyone",
+          "description": "All users in your organization"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/apps"
+          }
+        }
+      },
+      {
+        "id": "00gFAKExxxxxxxxx0019",
+        "created": "2026-12-11T07:46:18.000Z",
+        "lastUpdated": "2026-12-11T07:46:18.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:46:29.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "OKTA_GROUP",
+        "profile": {
+          "name": "MFA Audit Seed",
+          "description": "Created by okta-mfa-audit seed; safe to delete"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0019/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0019/apps"
+          }
+        }
+      },
+      {
+        "id": "00gFAKExxxxxxxxx0028",
+        "created": "2026-12-11T07:46:19.000Z",
+        "lastUpdated": "2026-12-11T07:46:19.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:46:29.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "OKTA_GROUP",
+        "profile": {
+          "name": "MFA Audit Seed Admins",
+          "description": "Created by okta-mfa-audit seed; safe to delete"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0028/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0028/apps"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0014/authenticator-enrollments",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "282"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "laeFAKExxxxxxxxx0037",
+        "type": "password",
+        "key": "okta_password",
+        "name": "Password",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:46:22.000Z",
+        "lastUpdated": "2026-12-11T07:46:23.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0014/authenticatorEnrollments/laeFAKExxxxxxxxx0037",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0014",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "eaeFAKExxxxxxxxx0038",
+        "type": "email",
+        "key": "okta_email",
+        "name": "Email",
+        "status": "ACTIVE",
+        "profile": {
+          "email": "<redacted email>"
+        },
+        "created": "2026-12-11T07:46:22.000Z",
+        "lastUpdated": "2026-12-11T07:46:22.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0014/authenticatorEnrollments/eaeFAKExxxxxxxxx0038",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0014",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "uftFAKExxxxxxxxx0039",
+        "type": "app",
+        "key": "google_otp",
+        "name": "Google Authenticator",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:46:24.000Z",
+        "lastUpdated": "2026-12-11T07:46:24.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0014/authenticatorEnrollments/uftFAKExxxxxxxxx0039",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0014",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0014/factors",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "281"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "uftFAKExxxxxxxxx0039",
+        "factorType": "token:software:totp",
+        "provider": "GOOGLE",
+        "vendorName": "GOOGLE",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:46:24.000Z",
+        "lastUpdated": "2026-12-11T07:46:24.000Z",
+        "profile": {
+          "credentialId": "<redacted credentialId>"
+        },
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0014/factors/uftFAKExxxxxxxxx0039",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "verify": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0014/factors/uftFAKExxxxxxxxx0039/verify",
+            "hints": {
+              "allow": [
+                "POST"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0014",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0015/groups",
+    "status": 200,
+    "headers": {
+      "link": [
+        "<https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0015/groups?limit=200>; rel=\"self\""
+      ],
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "280"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "00gFAKExxxxxxxxx0018",
+        "created": "2026-12-11T03:57:02.000Z",
+        "lastUpdated": "2026-12-11T03:57:02.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:40:52.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "BUILT_IN",
+        "profile": {
+          "name": "Everyone",
+          "description": "All users in your organization"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/apps"
+          }
+        }
+      },
+      {
+        "id": "00gFAKExxxxxxxxx0019",
+        "created": "2026-12-11T07:46:18.000Z",
+        "lastUpdated": "2026-12-11T07:46:18.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:46:29.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "OKTA_GROUP",
+        "profile": {
+          "name": "MFA Audit Seed",
+          "description": "Created by okta-mfa-audit seed; safe to delete"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0019/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0019/apps"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0015/authenticator-enrollments",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "279"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "laeFAKExxxxxxxxx0040",
+        "type": "password",
+        "key": "okta_password",
+        "name": "Password",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:46:19.000Z",
+        "lastUpdated": "2026-12-11T07:46:20.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0015/authenticatorEnrollments/laeFAKExxxxxxxxx0040",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0015",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "eaeFAKExxxxxxxxx0041",
+        "type": "email",
+        "key": "okta_email",
+        "name": "Email",
+        "status": "ACTIVE",
+        "profile": {
+          "email": "<redacted email>"
+        },
+        "created": "2026-12-11T07:46:21.000Z",
+        "lastUpdated": "2026-12-11T07:46:21.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0015/authenticatorEnrollments/eaeFAKExxxxxxxxx0041",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0015",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0015/factors",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "278"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": []
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0016/groups",
+    "status": 200,
+    "headers": {
+      "link": [
+        "<https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0016/groups?limit=200>; rel=\"self\""
+      ],
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "277"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "00gFAKExxxxxxxxx0018",
+        "created": "2026-12-11T03:57:02.000Z",
+        "lastUpdated": "2026-12-11T03:57:02.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:40:52.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "BUILT_IN",
+        "profile": {
+          "name": "Everyone",
+          "description": "All users in your organization"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/apps"
+          }
+        }
+      },
+      {
+        "id": "00gFAKExxxxxxxxx0019",
+        "created": "2026-12-11T07:46:18.000Z",
+        "lastUpdated": "2026-12-11T07:46:18.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:46:29.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "OKTA_GROUP",
+        "profile": {
+          "name": "MFA Audit Seed",
+          "description": "Created by okta-mfa-audit seed; safe to delete"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0019/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0019/apps"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0016/authenticator-enrollments",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "276"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "laeFAKExxxxxxxxx0042",
+        "type": "password",
+        "key": "okta_password",
+        "name": "Password",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:46:21.000Z",
+        "lastUpdated": "2026-12-11T07:46:21.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0016/authenticatorEnrollments/laeFAKExxxxxxxxx0042",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0016",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "eaeFAKExxxxxxxxx0043",
+        "type": "email",
+        "key": "okta_email",
+        "name": "Email",
+        "status": "ACTIVE",
+        "profile": {
+          "email": "<redacted email>"
+        },
+        "created": "2026-12-11T07:46:21.000Z",
+        "lastUpdated": "2026-12-11T07:46:21.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0016/authenticatorEnrollments/eaeFAKExxxxxxxxx0043",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0016",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0016/factors",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "275"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": []
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0017/groups",
+    "status": 200,
+    "headers": {
+      "link": [
+        "<https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0017/groups?limit=200>; rel=\"self\""
+      ],
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "274"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "00gFAKExxxxxxxxx0018",
+        "created": "2026-12-11T03:57:02.000Z",
+        "lastUpdated": "2026-12-11T03:57:02.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:40:52.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "BUILT_IN",
+        "profile": {
+          "name": "Everyone",
+          "description": "All users in your organization"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0018/apps"
+          }
+        }
+      },
+      {
+        "id": "00gFAKExxxxxxxxx0019",
+        "created": "2026-12-11T07:46:18.000Z",
+        "lastUpdated": "2026-12-11T07:46:18.000Z",
+        "lastMembershipUpdated": "2026-12-11T07:46:29.000Z",
+        "objectClass": [
+          "okta:user_group"
+        ],
+        "type": "OKTA_GROUP",
+        "profile": {
+          "name": "MFA Audit Seed",
+          "description": "Created by okta-mfa-audit seed; safe to delete"
+        },
+        "_links": {
+          "logo": [
+            {
+              "name": "medium",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-medium.30ce6d4085dff29412984e4c191bc874.png",
+              "type": "image/png"
+            },
+            {
+              "name": "large",
+              "href": "https://ok14static.oktacdn.com/assets/img/logos/groups/odyssey/okta-large.c3cb8cda8ae0add1b4fe928f5844dbe3.png",
+              "type": "image/png"
+            }
+          ],
+          "users": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0019/users"
+          },
+          "apps": {
+            "href": "https://example.okta.com/api/v1/groups/00gFAKExxxxxxxxx0019/apps"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0017/authenticator-enrollments",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "273"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": [
+      {
+        "id": "laeFAKExxxxxxxxx0044",
+        "type": "password",
+        "key": "okta_password",
+        "name": "Password",
+        "status": "ACTIVE",
+        "created": "2026-12-11T07:46:25.000Z",
+        "lastUpdated": "2026-12-11T07:46:26.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0017/authenticatorEnrollments/laeFAKExxxxxxxxx0044",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0017",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "eaeFAKExxxxxxxxx0045",
+        "type": "email",
+        "key": "okta_email",
+        "name": "Email",
+        "status": "ACTIVE",
+        "profile": {
+          "email": "<redacted email>"
+        },
+        "created": "2026-12-11T07:46:25.000Z",
+        "lastUpdated": "2026-12-11T07:46:25.000Z",
+        "_links": {
+          "self": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0017/authenticatorEnrollments/eaeFAKExxxxxxxxx0045",
+            "hints": {
+              "allow": [
+                "GET",
+                "DELETE"
+              ]
+            }
+          },
+          "user": {
+            "href": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0017",
+            "hints": {
+              "allow": [
+                "GET"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "url": "https://example.okta.com/api/v1/users/00uFAKExxxxxxxxx0017/factors",
+    "status": 200,
+    "headers": {
+      "x-rate-limit-limit": [
+        "300"
+      ],
+      "x-rate-limit-remaining": [
+        "272"
+      ],
+      "x-rate-limit-reset": [
+        "1796975651"
+      ]
+    },
+    "body": []
+  }
+]

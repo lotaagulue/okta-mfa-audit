@@ -93,6 +93,12 @@ def record() -> list[dict[str, Any]]:
 
 # --------------------------------------------------------------------------- sanitize
 
+SEED_LOGIN = re.compile(r"mfa-audit-seed-[a-z0-9-]+@example\.com")
+
+
+def _is_seed_login(value: str) -> bool:
+    return bool(SEED_LOGIN.fullmatch(value))
+
 
 class Sanitizer:
     def __init__(self, org_host: str) -> None:
@@ -110,10 +116,16 @@ class Sanitizer:
         return self.ids[real]
 
     def fake_email(self, real: str) -> str:
+        if _is_seed_login(real):
+            return real  # synthetic test login: keep it readable
         key = real.lower()
         if key not in self.emails:
             self.emails[key] = f"user{len(self.emails) + 1}@example.com"
             self.sensitive.add(real)
+            # Plus addresses share the operator's mailbox name: never let it leak alone.
+            local = real.split("@")[0].split("+")[0]
+            if len(local) >= 4:
+                self.sensitive.add(local)
         return self.emails[key]
 
     def exchange(self, ex: dict[str, Any]) -> dict[str, Any]:
@@ -140,6 +152,14 @@ class Sanitizer:
         return {k: self.structural(v, k) for k, v in node.items()}
 
     def profile(self, profile: dict[str, Any]) -> dict[str, Any]:
+        if _is_seed_login(str(profile.get("login", ""))):  # synthetic seed user
+            email = str(profile.get("email", ""))
+            return {
+                "firstName": profile.get("firstName"),
+                "lastName": profile.get("lastName"),
+                "login": profile["login"],
+                "email": self.fake_email(email) if email else None,
+            }
         if "login" in profile:  # user profile: rebuild from scratch, keep nothing else
             fake = self.fake_email(str(profile["login"]))
             n = fake.removeprefix("user").split("@")[0]
@@ -167,7 +187,8 @@ class Sanitizer:
         if isinstance(node, list):
             return [self.redact(item, key) for item in node]
         if isinstance(node, str) and node and key not in KEEP_PROFILE_KEYS:
-            self.sensitive.add(node)
+            if not _is_seed_login(node):  # e.g. TOTP credentialId = synthetic login
+                self.sensitive.add(node)
             return "+1 555-0100" if PHONE.fullmatch(node) else f"<redacted {key}>"
         return node
 
@@ -183,6 +204,10 @@ class Sanitizer:
         text = OKTA_ID.sub(
             lambda m: m.group(0) if "FAKE" in m.group(0) else self.fake_id(m.group(0)), text
         )
+        # IDs can also be embedded without a word boundary (the users cursor is
+        # "2" + user ID), so replace every known ID wherever it appears.
+        for real, fake in self.ids.items():
+            text = text.replace(real, fake)
         return json.loads(text)
 
 
