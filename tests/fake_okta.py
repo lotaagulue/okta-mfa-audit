@@ -1,0 +1,94 @@
+"""An in-memory stand-in for the Okta org authorization server and management API.
+
+It plays Okta's side of the protocol: it records every request so tests can
+assert on what the client sent, and its responses follow Okta's documented
+shapes. It does not verify signatures itself; tests do that explicitly.
+"""
+
+from __future__ import annotations
+
+import itertools
+import time
+from dataclasses import dataclass, field
+from urllib.parse import parse_qs
+
+import httpx
+import jwt
+from cryptography.hazmat.primitives.asymmetric import rsa
+
+ORG_URL = "https://example.okta.com"
+TOKEN_URL = f"{ORG_URL}/oauth2/v1/token"
+CLIENT_ID = "0oaTESTCLIENT"
+KEY_ID = "test-kid"
+
+
+class FakeClock:
+    def __init__(self, start: float | None = None) -> None:
+        self.now = start if start is not None else time.time()
+
+    def __call__(self) -> float:
+        return self.now
+
+    def advance(self, seconds: float) -> None:
+        self.now += seconds
+
+
+@dataclass
+class FakeOkta:
+    org_url: str
+    client_public_key: rsa.RSAPublicKey
+    expires_in: int = 3600
+    # Okta's DPoP-required apps reject token requests without a proof, then
+    # challenge proofs that lack the current server nonce.
+    dpop_nonce: str = "server-nonce-1"
+    requests: list[httpx.Request] = field(default_factory=list)
+    _token_counter: itertools.count[int] = field(default_factory=lambda: itertools.count(1))
+
+    @property
+    def token_requests(self) -> list[httpx.Request]:
+        return [r for r in self.requests if str(r.url) == TOKEN_URL]
+
+    @property
+    def api_requests(self) -> list[httpx.Request]:
+        return [r for r in self.requests if r.url.path.startswith("/api/")]
+
+    def transport(self) -> httpx.MockTransport:
+        return httpx.MockTransport(self._handle)
+
+    def _handle(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        if str(request.url) == TOKEN_URL:
+            return self._token(request)
+        if request.url.path.startswith("/api/"):
+            return httpx.Response(200, json=[])
+        return httpx.Response(404, json={"errorCode": "E0000022"})
+
+    def _token(self, request: httpx.Request) -> httpx.Response:
+        proof = request.headers.get("DPoP")
+        if proof is None:
+            return _oauth_error(400, "invalid_dpop_proof", "The DPoP proof JWT header is missing.")
+        if jwt.decode(proof, options={"verify_signature": False}).get("nonce") != self.dpop_nonce:
+            return _oauth_error(
+                400,
+                "use_dpop_nonce",
+                "Authorization server requires nonce in DPoP proof.",
+                headers={"dpop-nonce": self.dpop_nonce},
+            )
+        token = f"access-token-{next(self._token_counter)}"
+        return httpx.Response(
+            200,
+            json={
+                "token_type": "DPoP",
+                "expires_in": self.expires_in,
+                "access_token": token,
+                "scope": " ".join(parse_qs(request.content.decode()).get("scope", [""])),
+            },
+        )
+
+
+def _oauth_error(
+    status: int, error: str, description: str, headers: dict[str, str] | None = None
+) -> httpx.Response:
+    return httpx.Response(
+        status, json={"error": error, "error_description": description}, headers=headers
+    )
