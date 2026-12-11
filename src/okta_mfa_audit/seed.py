@@ -42,7 +42,7 @@ Log = Callable[[str], None]
 @dataclass(frozen=True)
 class SeedUser:
     slug: str
-    factors: tuple[str, ...] = ()  # "email" | "sms" | "totp"
+    factors: tuple[str, ...] = ()  # "email" | "totp"
     status: str = "ACTIVE"  # ACTIVE | STAGED | SUSPENDED
     admin: bool = False
     manual_step: str | None = None  # hand enrollment still needed after seeding
@@ -54,10 +54,10 @@ class SeedUser:
 SEED_USERS: tuple[SeedUser, ...] = (
     SeedUser("no-mfa", remove_email=True),
     SeedUser("email-only", factors=("email",)),
-    SeedUser("sms", factors=("sms",), admin=True),
-    SeedUser("totp", factors=("totp",)),
+    # Has MFA, but not phishing-resistant: makes the admins-group rule fail.
+    SeedUser("totp", factors=("totp",), admin=True),
     SeedUser("staged", status="STAGED"),
-    SeedUser("suspended", factors=("sms",), status="SUSPENDED"),
+    SeedUser("suspended", factors=("email",), status="SUSPENDED"),
     SeedUser(
         "passkey",
         admin=True,
@@ -118,7 +118,6 @@ def apply_seed(
             log(f"exists   {login_for(s.slug)} (left unchanged)")
     authenticators = okta.get("/api/v1/authenticators")
     _check_authenticators_active(authenticators, missing)
-    authenticator_ids = {str(a.get("key")): str(a.get("id")) for a in authenticators}
 
     manual_password = ""  # only used when a hand-enrolled user is missing, so it gets set
     if any(s.manual_step for s in missing):
@@ -134,17 +133,8 @@ def apply_seed(
             okta.put(f"/api/v1/groups/{groups[ADMINS_GROUP]}/users/{user_id}")
         if s.remove_email:
             _remove_email(okta, user_id)
-        for index, factor in enumerate(s.factors):
-            _enroll(
-                okta,
-                user_id,
-                s,
-                factor,
-                index,
-                clock,
-                email_for(s.slug, creator_email),
-                authenticator_ids,
-            )
+        for factor in s.factors:
+            _enroll(okta, user_id, factor, clock, email_for(s.slug, creator_email))
         if s.status == "SUSPENDED":
             okta.post(f"/api/v1/users/{user_id}/lifecycle/suspend")
         detail = ", ".join(s.factors) or "no factors"
@@ -157,7 +147,8 @@ def apply_seed(
 
 # Authenticator each seed factor needs. Email is auto-enrolled by Okta, but it
 # still has to exist (it may be recovery-only; that's fine for seeding).
-_FACTOR_AUTHENTICATOR = {"sms": "phone_number", "totp": "google_otp", "email": "okta_email"}
+# No SMS/voice: free orgs can't activate Phone without a paid telephony provider.
+_FACTOR_AUTHENTICATOR = {"totp": "google_otp", "email": "okta_email"}
 
 
 def _check_authenticators_active(
@@ -234,14 +225,7 @@ def _create_user(okta: OktaClient, s: SeedUser, password: str, email: str) -> st
 
 
 def _enroll(
-    okta: OktaClient,
-    user_id: str,
-    s: SeedUser,
-    factor: str,
-    index: int,
-    clock: Callable[[], float],
-    email: str,
-    authenticator_ids: dict[str, str],
+    okta: OktaClient, user_id: str, factor: str, clock: Callable[[], float], email: str
 ) -> None:
     path = f"/api/v1/users/{user_id}/factors"
     if factor == "email":
@@ -254,19 +238,6 @@ def _enroll(
                 "factorType": "email",
                 "provider": "OKTA",
                 "profile": {"email": email},
-            },
-        )
-    elif factor == "sms":
-        if "phone_number" not in authenticator_ids:
-            raise ConfigError("the Phone authenticator is not enabled in this org")
-        # Identity Engine: /factors rejects sms; this endpoint auto-activates and
-        # sends nothing. 555-0100..0199 is reserved for fiction.
-        phone = f"+1201555{100 + SEED_USERS.index(s) * 2 + index:04d}"
-        okta.post(
-            f"/api/v1/users/{user_id}/authenticator-enrollments/phone",
-            json={
-                "authenticatorId": authenticator_ids["phone_number"],
-                "profile": {"phoneNumber": phone},
             },
         )
     elif factor == "totp":

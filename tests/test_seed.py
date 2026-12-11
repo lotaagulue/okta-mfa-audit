@@ -53,7 +53,6 @@ def test_seeded_org_audits_to_the_planned_tiers() -> None:
     expected = {
         "no-mfa": (T.NO_MFA, "ACTIVE"),
         "email-only": (T.PHISHABLE_ONLY, "ACTIVE"),
-        "sms": (T.PHISHABLE_ONLY, "ACTIVE"),
         "totp": (T.MFA_NOT_PHISHING_RESISTANT, "ACTIVE"),
         "staged": (T.NO_MFA, "STAGED"),
         "suspended": (T.PHISHABLE_ONLY, "SUSPENDED"),
@@ -76,7 +75,7 @@ def test_admins_group_mixes_strong_and_weak_users_for_the_threshold_demo() -> No
         for u in org.users.values()
         if ADMINS_GROUP in org.group_names(u["id"])
     }
-    assert admins == {login_for("passkey"), login_for("fastpass"), login_for("sms")}
+    assert admins == {login_for("passkey"), login_for("fastpass"), login_for("totp")}
 
 
 def test_automated_users_get_unique_random_passwords_and_manual_users_the_prompted_one() -> None:
@@ -109,19 +108,6 @@ def test_totp_is_activated_with_a_valid_code_and_the_secret_is_not_logged() -> N
     assert (factor["factorType"], factor["status"]) == ("token:software:totp", "ACTIVE")
     secret = org.secrets[factor["id"]]
     assert not any(secret in line for line in log)
-
-
-def test_phone_numbers_are_fictional() -> None:
-    org = FakeOrg()
-    seed(org)
-    phones = [
-        f["profile"]["phoneNumber"]
-        for factors in org.factors.values()
-        for f in factors
-        if "phoneNumber" in f["profile"]
-    ]
-    assert phones
-    assert all(p.startswith("+1201555") for p in phones), "555-01xx is reserved for fiction"
 
 
 def test_reapplying_is_idempotent_and_does_not_prompt() -> None:
@@ -246,15 +232,18 @@ def test_seed_requests_carry_only_seed_logins_and_creator_plus_addresses() -> No
                 ), address
 
 
-def test_sms_uses_the_identity_engine_phone_enrollment_endpoint() -> None:
+def test_plan_needs_no_phone_authenticator() -> None:
+    # Free orgs can't activate Phone without a paid telephony provider.
     org = FakeOrg()
+    for authenticator in org.authenticators:
+        if authenticator["key"] == "phone_number":
+            authenticator["status"] = "INACTIVE"
     seed(org)
-    phone_posts = [r for r in org.writes if r.url.path.endswith("/authenticator-enrollments/phone")]
-    assert len(phone_posts) == 2  # sms and suspended users
-    assert json.loads(phone_posts[0].content)["authenticatorId"] == "autPHONE"
+    assert len(org.users) == len(SEED_USERS)
+    assert not any("phone" in r.url.path for r in org.writes)
 
 
-@pytest.mark.parametrize("key", ["phone_number", "google_otp"])
+@pytest.mark.parametrize("key", ["google_otp"])
 def test_inactive_authenticator_needed_by_the_plan_stops_before_any_write(key: str) -> None:
     org = FakeOrg()
     for authenticator in org.authenticators:

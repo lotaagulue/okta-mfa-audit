@@ -55,8 +55,8 @@ uv run python scripts/record_fixtures.py <name> [--from-raw]  # dev org -> sanit
 - Seeder (`seed.py`, own app + `OKTA_SEED_*`) refuses any host but
   `integrator-N`/`dev-N.okta.com`, touches only `mfa-audit-seed-*@example.com`,
   and can't create passkeys/FastPass (browser/device only). Google TOTP must be
-  activated with a computed code. SMS must use the Identity Engine
-  `POST /users/{id}/authenticator-enrollments/phone` (/factors rejects sms).
+  activated with a computed code. No SMS/voice: free orgs can't activate the
+  Phone authenticator without a paid telephony provider.
 - Free orgs reject user emails not on the org creator's domain (E0000001), so
   seed emails are plus addresses on `OKTA_SEED_EMAIL` (in `.env`, never in code).
 - Identity Engine auto-enrolls Email (ACTIVE) for every activated user with a
