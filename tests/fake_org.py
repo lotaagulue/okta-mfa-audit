@@ -42,6 +42,8 @@ def reference_totp(secret: str, at: float) -> str:
 @dataclass
 class FakeOrg:
     now: float = field(default_factory=time.time)
+    # Free orgs: profile emails must be on the org creator's email domain.
+    creator_email_domain: str = "creator.example.net"
     users: dict[str, dict[str, Any]] = field(default_factory=dict)
     passwords: dict[str, str] = field(default_factory=dict)
     groups: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -123,6 +125,15 @@ class FakeOrg:
 
     def _create_user(self, request: httpx.Request, body: Any) -> httpx.Response:
         login = body["profile"]["login"]
+        for field_name in ("email", "secondEmail"):
+            address = body["profile"].get(field_name)
+            if address and not address.endswith(f"@{self.creator_email_domain}"):
+                return _error(
+                    400,
+                    "E0000001",
+                    "Api validation failed: In a free org, the email and secondary email "
+                    "domain must match the email domain of the org creator.",
+                )
         if self._user(login):
             return _error(400, "E0000001", "login: An object with this field already exists")
         activate = request.url.params.get("activate") != "false"

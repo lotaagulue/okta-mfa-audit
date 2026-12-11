@@ -26,6 +26,7 @@ def env(client_key: rsa.RSAPrivateKey) -> dict[str, str]:
         "OKTA_SEED_CLIENT_ID": "0oaSEEDER",
         "OKTA_SEED_KEY_ID": "kid-s",
         "OKTA_SEED_PRIVATE_KEY": base64.b64encode(der).decode(),
+        "OKTA_SEED_EMAIL": "creator@creator.example.net",
         # Reader settings must not be used by the seeder.
         "OKTA_CLIENT_ID": "0oaREADER",
     }
@@ -106,6 +107,18 @@ def test_teardown_apply_removes_seed_data(
     code, _, _ = run(["--teardown", "--apply"], env, issuer, org, capsys)
     assert code == 0
     assert org.users == {}
+
+
+def test_apply_without_seed_email_explains_the_free_org_rule(
+    env: dict[str, str], issuer: FakeOkta, capsys: pytest.CaptureFixture[str]
+) -> None:
+    del env["OKTA_SEED_EMAIL"]
+    org = FakeOrg()
+    code, _, err = run(["--apply"], env, issuer, org, capsys)
+    assert code == 2
+    assert "OKTA_SEED_EMAIL" in err
+    assert "domain" in err
+    assert org.requests == []
 
 
 def test_non_dev_org_is_refused_before_any_request(

@@ -2,6 +2,10 @@
 
 Every seed user's login is ``mfa-audit-seed-<slug>@example.com`` and belongs to
 the "MFA Audit Seed" group, so teardown can find exactly what it created.
+Free orgs require profile emails on the org creator's email domain, so each
+user's *email* is a plus address on the creator's own mailbox
+(``you+mfa-audit-seed-<slug>@yourdomain``): any mail Okta sends reaches you,
+never a stranger.
 Passwords: hand-enrolled users get one password typed once at a hidden prompt;
 every other user gets a random password nobody ever sees. None are logged.
 """
@@ -68,6 +72,22 @@ def login_for(slug: str) -> str:
     return f"{LOGIN_PREFIX}{slug}{LOGIN_DOMAIN}"
 
 
+_EMAIL = re.compile(r"[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+def email_for(slug: str, creator_email: str) -> str:
+    local, domain = creator_email.split("@")
+    return f"{local}+{LOGIN_PREFIX}{slug}@{domain}"
+
+
+def check_creator_email(creator_email: str) -> None:
+    if not _EMAIL.fullmatch(creator_email):
+        raise ConfigError(
+            "OKTA_SEED_EMAIL must be the email you signed up to Okta with (no '+' part): "
+            "free orgs only accept user emails on the org creator's email domain"
+        )
+
+
 def check_dev_org(org_url: str) -> None:
     host = urlsplit(org_url).hostname or ""
     if not _DEV_ORG_HOST.fullmatch(host):
@@ -85,8 +105,10 @@ def apply_seed(
     *,
     prompt_password: Callable[[], str],
     log: Log,
+    creator_email: str,
     clock: Callable[[], float] = time.time,
 ) -> None:
+    check_creator_email(creator_email)
     missing = [s for s in SEED_USERS if _find_user(okta, login_for(s.slug)) is None]
     for s in SEED_USERS:
         if s not in missing:
@@ -99,12 +121,12 @@ def apply_seed(
     groups = {name: _ensure_group(okta, name, log) for name in (SEED_GROUP, ADMINS_GROUP)}
     for s in missing:
         password = manual_password if s.manual_step else _random_password()
-        user_id = _create_user(okta, s, password)
+        user_id = _create_user(okta, s, password, email_for(s.slug, creator_email))
         okta.put(f"/api/v1/groups/{groups[SEED_GROUP]}/users/{user_id}")
         if s.admin:
             okta.put(f"/api/v1/groups/{groups[ADMINS_GROUP]}/users/{user_id}")
         for index, factor in enumerate(s.factors):
-            _enroll(okta, user_id, s, factor, index, clock)
+            _enroll(okta, user_id, s, factor, index, clock, email_for(s.slug, creator_email))
         if s.status == "SUSPENDED":
             okta.post(f"/api/v1/users/{user_id}/lifecycle/suspend")
         detail = ", ".join(s.factors) or "no factors"
@@ -158,13 +180,12 @@ def _find_group(okta: OktaClient, name: str) -> str | None:
     return str(matches[0]["id"]) if matches else None
 
 
-def _create_user(okta: OktaClient, s: SeedUser, password: str) -> str:
-    login = login_for(s.slug)
+def _create_user(okta: OktaClient, s: SeedUser, password: str, email: str) -> str:
     profile = {
         "firstName": "Seed",
         "lastName": s.slug.replace("-", " ").title(),
-        "login": login,
-        "email": login,
+        "login": login_for(s.slug),
+        "email": email,
     }
     if s.status == "STAGED":
         body: dict[str, Any] = {"profile": profile}
@@ -183,6 +204,7 @@ def _enroll(
     factor: str,
     index: int,
     clock: Callable[[], float],
+    email: str,
 ) -> None:
     path = f"/api/v1/users/{user_id}/factors"
     if factor == "email":
@@ -192,7 +214,7 @@ def _enroll(
             json={
                 "factorType": "email",
                 "provider": "OKTA",
-                "profile": {"email": login_for(s.slug)},
+                "profile": {"email": email},
             },
         )
     elif factor == "sms":

@@ -22,6 +22,7 @@ from okta_mfa_audit.seed import (
     SEED_GROUP,
     SEED_USERS,
     apply_seed,
+    check_creator_email,
     check_dev_org,
     login_for,
     teardown_seed,
@@ -64,6 +65,9 @@ def main(
         env = environ if environ is not None else _default_environ()
         creds = load_credentials(env, role="seeder", keychain=keychain or read_macos_keychain)
         check_dev_org(creds.org_url)  # before any network call
+        creator_email = env.get("OKTA_SEED_EMAIL", "")
+        if not args.teardown:
+            check_creator_email(creator_email)
         auth = OktaAuth(
             org_url=creds.org_url,
             client_id=creds.client_id,
@@ -78,7 +82,9 @@ def main(
             if args.teardown:
                 teardown_seed(okta, log=print)
             else:
-                apply_seed(okta, prompt_password=prompt_password, log=print)
+                apply_seed(
+                    okta, prompt_password=prompt_password, log=print, creator_email=creator_email
+                )
                 print(f"\nNext: sign in at {creds.org_url} as each 'todo' user above.")
     except (ConfigError, OktaAuthError) as exc:
         _fail(str(exc))
@@ -100,7 +106,8 @@ def _dry_run(teardown: bool) -> None:
         print(f"Would delete every user whose login matches {login_for('*')}")
         print(f"Would delete groups {SEED_GROUP!r} and {ADMINS_GROUP!r}")
         return
-    print(f"Would create groups {SEED_GROUP!r} and {ADMINS_GROUP!r}, then these users:")
+    print(f"Would create groups {SEED_GROUP!r} and {ADMINS_GROUP!r}, then these users")
+    print("(each email: <OKTA_SEED_EMAIL local part>+mfa-audit-seed-<name>@<its domain>):")
     for s in SEED_USERS:
         extras = [s.status, ", ".join(s.factors) or "no factors"]
         if s.admin:

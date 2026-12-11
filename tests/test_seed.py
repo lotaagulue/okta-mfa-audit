@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 
@@ -20,6 +21,7 @@ from okta_mfa_audit.seed import (
 from tests.fake_org import FakeOrg
 
 MANUAL_PASSWORD = "Correct-Horse-Battery-9"
+CREATOR_EMAIL = "creator@creator.example.net"  # matches FakeOrg.creator_email_domain
 
 
 class Prompt:
@@ -37,6 +39,7 @@ def seed(org: FakeOrg, prompt: Prompt | None = None, log: list[str] | None = Non
         OktaClient(org.client()),
         prompt_password=prompt or Prompt(),
         clock=lambda: org.now,
+        creator_email=CREATOR_EMAIL,
         log=(log if log is not None else []).append,
     )
 
@@ -180,10 +183,41 @@ def test_anything_that_looks_like_production_is_refused(url: str) -> None:
         check_dev_org(url)
 
 
-def test_seed_requests_never_carry_real_looking_emails() -> None:
+def test_profile_emails_are_plus_addresses_on_the_creators_mailbox() -> None:
+    org = FakeOrg()
+    seed(org)
+    for s in SEED_USERS:
+        profile = org.by_login(login_for(s.slug))["profile"]
+        assert profile["email"] == f"creator+mfa-audit-seed-{s.slug}@creator.example.net"
+
+
+def test_email_factor_targets_the_plus_address() -> None:
+    org = FakeOrg()
+    seed(org)
+    uid = org.by_login(login_for("email-only"))["id"]
+    [factor] = org.factors[uid]
+    assert factor["profile"]["email"] == "creator+mfa-audit-seed-email-only@creator.example.net"
+
+
+@pytest.mark.parametrize("bad", ["", "not-an-email", "a+b@example.net", "@example.net"])
+def test_invalid_creator_email_aborts_before_any_write(bad: str) -> None:
+    org = FakeOrg()
+    with pytest.raises(ConfigError, match="OKTA_SEED_EMAIL"):
+        apply_seed(
+            OktaClient(org.client()),
+            prompt_password=Prompt(),
+            log=lambda _line: None,
+            creator_email=bad,
+        )
+    assert org.writes == []
+
+
+def test_seed_requests_carry_only_seed_logins_and_creator_plus_addresses() -> None:
     org = FakeOrg()
     seed(org)
     for request in org.writes:
         if request.content:
-            text = json.dumps(json.loads(request.content))
-            assert "@" not in text or "@example.com" in text
+            for address in re.findall(r"[\w.+-]+@[\w.-]+", json.dumps(json.loads(request.content))):
+                assert address.endswith("@example.com") or address.startswith(
+                    "creator+mfa-audit-seed-"
+                ), address
