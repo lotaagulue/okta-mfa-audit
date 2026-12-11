@@ -1,5 +1,7 @@
 # okta-mfa-audit
 
+[![CI](https://github.com/lotaagulue/okta-mfa-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/lotaagulue/okta-mfa-audit/actions/workflows/ci.yml)
+
 A command-line audit of MFA coverage in an Okta org. For every user it reports
 which authenticators they have enrolled and how strong those are against
 phishing, then writes a per-user CSV, a Markdown report and a counts-only JSON
