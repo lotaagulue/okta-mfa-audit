@@ -71,6 +71,9 @@ uv run python scripts/record_fixtures.py <name> [--from-raw]  # dev org -> sanit
   `httpx.Auth` re-signs and resends the same `Request` object on retry.
 - stdout of `report` must stay counts-only (CI logs can be public); per-user
   data goes only to the 0600 files in `reports/<timestamp>/`.
+- Secret scanning: gitleaks + GitGuardian in CI, ggshield pre-commit hook
+  locally. `okta_password` (an Okta key name) trips "Generic Password"; verified
+  false positives go in `.gitguardian.yaml` / `.gitleaksignore` with a reason.
 - Never log tokens, client assertions, private keys, or user profile fields.
   Report output contains user data and goes to gitignored `reports/`.
 

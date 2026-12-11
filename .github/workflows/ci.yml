@@ -32,3 +32,25 @@ jobs:
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  gitguardian:
+    runs-on: ubuntu-latest
+    env:
+      # Secrets aren't available to forks; skip with a visible warning instead.
+      HAS_GITGUARDIAN_KEY: ${{ secrets.GITGUARDIAN_API_KEY != '' }}
+    steps:
+      - if: env.HAS_GITGUARDIAN_KEY != 'true'
+        run: echo "::warning::GITGUARDIAN_API_KEY not set; GitGuardian scan skipped"
+      - if: env.HAS_GITGUARDIAN_KEY == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - if: env.HAS_GITGUARDIAN_KEY == 'true'
+        uses: GitGuardian/ggshield-action@60b8b0ad58c307757756e0aa127e23170ef73c2f # v1.57.0
+        env:
+          GITHUB_PUSH_BEFORE_SHA: ${{ github.event.before }}
+          GITHUB_PUSH_BASE_SHA: ${{ github.event.base }}
+          GITHUB_PULL_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GITHUB_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GITGUARDIAN_API_KEY: ${{ secrets.GITGUARDIAN_API_KEY }}

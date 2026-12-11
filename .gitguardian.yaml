@@ -1,0 +1,19 @@
+# GitGuardian / ggshield configuration.
+# ignored_matches lists verified false positives by secret hash (no values stored).
+# Add an entry only after confirming the match is not a credential.
+version: 2
+secret:
+  ignored_matches:
+  # "okta_password" is Okta's authenticator key; the detector reads the next
+  # token (another authenticator key or a FactorClass) as its value.
+  - match: 1a05d95096c5f519a301b41e3e2b13411fa8aeae6db211e0134112e7373c6d86
+    name: "false positive: okta_password key -> FC.NOT_MFA (classify.py)"
+  - match: 742298a244210507200a17538d045f136121fc2b18232a14bdfa8c82866fd14b
+    name: "false positive: okta_password key -> \"okta_email\" (tests)"
+  - match: 619d04ab48b30b566c61a047a7036f5140ec95d94d80972d4decd5a375bcbd5e
+    name: "false positive: okta_password key -> \"okta_verify\" (tests)"
+  - match: e334b47847442a3b83469709115c162b3f84ebdc60b44ad65dbf1d7b9735a0f9
+    name: "false positive: okta_password key -> \"webauthn\" (tests)"
+  # Published RFC 6238 Appendix B test vector (base32 of "12345678901234567890").
+  - match: 452c113cedecf9ecd663af5b2b16a50b86117997f5cd47abca0987fd60cebf39
+    name: "false positive: RFC 6238 TOTP test vector (tests/test_totp.py)"

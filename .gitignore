@@ -31,3 +31,6 @@ htmlcov/
 .DS_Store
 .idea/
 .vscode/
+
+# Added by ggshield
+.cache_ggshield
