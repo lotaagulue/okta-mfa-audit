@@ -41,8 +41,8 @@ uv run okta-mfa-audit --help  # CLI
 - Integrator Free Plan caps the org at 10 active users; seed data must fit.
 - `pytest-httpx` does not support httpx 0.29; use `httpx.MockTransport`.
 - Auth is DPoP with an **ephemeral per-process key** (`auth.py`), separate from
-  the client-assertion key. Resource-request proofs carry `ath` and no nonce;
-  confirmed only against the RFC so far, not yet against a live org.
+  the client-assertion key. Resource-request proofs carry `ath` and no nonce
+  (verified against a live Integrator org with `check-auth`).
 - `tests/fake_okta.py` plays Okta's side; it snapshots each request because
   `httpx.Auth` re-signs and resends the same `Request` object on retry.
 - Never log tokens, client assertions, private keys, or user profile fields.
