@@ -53,6 +53,8 @@ class OktaAuth(httpx.Auth):
         self._clock = clock
         self._access_token: str | None = None
         self._expires_at = 0.0
+        self.granted_scopes: tuple[str, ...] = ()
+        self.token_type: str | None = None
         # Ephemeral DPoP key: lives only in this process, so a leaked access
         # token is useless without it.
         self._dpop_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -85,6 +87,8 @@ class OktaAuth(httpx.Auth):
         token: str = payload["access_token"]
         self._access_token = token
         self._expires_at = requested_at + float(payload["expires_in"])
+        self.granted_scopes = tuple(str(payload.get("scope", "")).split())
+        self.token_type = payload.get("token_type")
         return token
 
     def _sign(self, request: httpx.Request, access_token: str) -> None:

@@ -47,6 +47,9 @@ class FakeOkta:
     # When set, the token endpoint fails with this (status, error, description).
     token_error: tuple[int, str, str] | None = None
     rotate_nonce_every_request: bool = False
+    users: list[dict[str, object]] = field(default_factory=list)
+    # When set, every authorised API call fails with this (status, Okta error body).
+    api_error: tuple[int, dict[str, object]] | None = None
     _token_counter: itertools.count[int] = field(default_factory=lambda: itertools.count(1))
 
     @property
@@ -120,6 +123,10 @@ class FakeOkta:
                 headers={"WWW-Authenticate": 'DPoP error="invalid_token"'},
                 json={"errorCode": "E0000011", "errorSummary": "Invalid token provided"},
             )
+        if self.api_error is not None:
+            return httpx.Response(self.api_error[0], json=self.api_error[1])
+        if request.url.path == "/api/v1/users":
+            return httpx.Response(200, json=self.users)
         return httpx.Response(200, json=[])
 
 
