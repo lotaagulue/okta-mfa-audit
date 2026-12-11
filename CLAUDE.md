@@ -22,7 +22,7 @@ uv sync                       # install
 uv run pytest                 # tests
 uv run ruff check             # lint
 uv run ruff format            # format (CI runs --check)
-uv run mypy src tests         # strict type check
+uv run mypy src tests scripts # strict type check
 uv run okta-mfa-audit --help  # CLI
 ```
 
@@ -37,6 +37,9 @@ uv run okta-mfa-audit --help  # CLI
 - Coverage uses `/users/{id}/authenticator-enrollments`, not `/users/{id}/factors`:
   the factors endpoint only returns factors in the highest-priority enrollment
   policy (evaluated with the *caller's* context) and can under-report.
+- One `okta_verify` enrollment covers push, TOTP and FastPass; only `/factors`
+  shows which (`signed_nonce` = FastPass). WebAuthn enrollment and factor share
+  an ID; Okta Verify's do not. Classification table: `classify.py`.
 - Follow `Link: rel="next"` URLs verbatim; never build cursors.
 - Integrator Free Plan caps the org at 10 active users; seed data must fit.
 - `pytest-httpx` does not support httpx 0.29; use `httpx.MockTransport`.
