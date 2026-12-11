@@ -78,7 +78,7 @@ def test_apply_uses_the_seeder_app_and_its_write_scopes(
     assert code == 0
     assert len(org.users) == len(SEED_USERS)
     token = parse_qs(issuer.token_requests[-1].content.decode())
-    assert token["scope"] == ["okta.users.manage okta.groups.manage"]
+    assert token["scope"] == ["okta.users.manage okta.groups.manage okta.authenticators.read"]
     claims = jwt.decode(token["client_assertion"][0], options={"verify_signature": False})
     assert claims["iss"] == "0oaSEEDER"
     assert "todo" in out

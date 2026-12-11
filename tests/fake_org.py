@@ -49,6 +49,25 @@ class FakeOrg:
     # through /factors then fails with 404 E0000007 naming the existing factor.
     auto_enroll_email: bool = True
     email_enrollments: dict[str, str] = field(default_factory=dict)  # user id -> enrollment id
+    authenticators: list[dict[str, Any]] = field(
+        default_factory=lambda: [
+            {"id": "autPASSWORD", "key": "okta_password", "status": "ACTIVE", "settings": {}},
+            {
+                "id": "autEMAIL",
+                "key": "okta_email",
+                "status": "ACTIVE",
+                "settings": {"allowedFor": "any"},
+            },
+            {
+                "id": "autPHONE",
+                "key": "phone_number",
+                "status": "ACTIVE",
+                "settings": {"allowedFor": "any"},
+            },
+            {"id": "autGOOGLE", "key": "google_otp", "status": "ACTIVE"},
+            {"id": "autWEBAUTHN", "key": "webauthn", "status": "ACTIVE"},
+        ]
+    )
     users: dict[str, dict[str, Any]] = field(default_factory=dict)
     passwords: dict[str, str] = field(default_factory=dict)
     groups: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -102,6 +121,8 @@ class FakeOrg:
                 r"/api/v1/users/([^/]+)/authenticator-enrollments/([^/]+)",
                 self._delete_enrollment,
             ),
+            ("POST", r"/api/v1/users/([^/]+)/authenticator-enrollments/phone", self._enroll_phone),
+            ("GET", r"/api/v1/authenticators", self._list_authenticators),
             ("GET", r"/api/v1/groups", self._list_groups),
             ("POST", r"/api/v1/groups", self._create_group),
             ("DELETE", r"/api/v1/groups/([^/]+)", self._delete_group),
@@ -209,8 +230,31 @@ class FakeOrg:
 
     # ------------------------------------------------------------------ factors
 
+    def _list_authenticators(self, _r: httpx.Request, _b: Any) -> httpx.Response:
+        return httpx.Response(200, json=self.authenticators)
+
+    def _enroll_phone(self, _r: httpx.Request, body: Any, uid: str) -> httpx.Response:
+        phone = next(a for a in self.authenticators if a["key"] == "phone_number")
+        if body.get("authenticatorId") != phone["id"] or not body.get("profile", {}).get(
+            "phoneNumber"
+        ):
+            return _error(400, "E0000001", "Api validation failed: authenticatorEnrollment")
+        fid = self._new_id("mbl")
+        factor = {
+            "id": fid,
+            "factorType": "sms",
+            "provider": "OKTA",
+            "status": "ACTIVE",
+            "profile": {"phoneNumber": body["profile"]["phoneNumber"]},
+        }
+        self.factors[uid].append(factor)
+        return httpx.Response(200, json={"id": fid, "key": "phone_number", "status": "ACTIVE"})
+
     def _enroll(self, request: httpx.Request, body: Any, uid: str) -> httpx.Response:
         factor_type = body["factorType"]
+        if factor_type in {"sms", "call"}:
+            # Observed live in an Identity Engine org.
+            return _error(400, "E0000001", "Api validation failed: factorEnrollRequest")
         if factor_type == "email":
             if uid in self.email_enrollments:
                 existing = self.email_enrollments[uid]

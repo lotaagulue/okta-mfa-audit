@@ -121,6 +121,9 @@ def apply_seed(
         manual_password = prompt_password()
         _check_manual_password(manual_password)
 
+    authenticator_ids = {
+        str(a.get("key")): str(a.get("id")) for a in okta.get("/api/v1/authenticators")
+    }
     groups = {name: _ensure_group(okta, name, log) for name in (SEED_GROUP, ADMINS_GROUP)}
     for s in missing:
         password = manual_password if s.manual_step else _random_password()
@@ -131,7 +134,16 @@ def apply_seed(
         if s.remove_email:
             _remove_email(okta, user_id)
         for index, factor in enumerate(s.factors):
-            _enroll(okta, user_id, s, factor, index, clock, email_for(s.slug, creator_email))
+            _enroll(
+                okta,
+                user_id,
+                s,
+                factor,
+                index,
+                clock,
+                email_for(s.slug, creator_email),
+                authenticator_ids,
+            )
         if s.status == "SUSPENDED":
             okta.post(f"/api/v1/users/{user_id}/lifecycle/suspend")
         detail = ", ".join(s.factors) or "no factors"
@@ -210,6 +222,7 @@ def _enroll(
     index: int,
     clock: Callable[[], float],
     email: str,
+    authenticator_ids: dict[str, str],
 ) -> None:
     path = f"/api/v1/users/{user_id}/factors"
     if factor == "email":
@@ -225,12 +238,17 @@ def _enroll(
             },
         )
     elif factor == "sms":
-        # 555-0100..0199 is reserved for fiction; activate=true sends no SMS.
+        if "phone_number" not in authenticator_ids:
+            raise ConfigError("the Phone authenticator is not enabled in this org")
+        # Identity Engine: /factors rejects sms; this endpoint auto-activates and
+        # sends nothing. 555-0100..0199 is reserved for fiction.
         phone = f"+1201555{100 + SEED_USERS.index(s) * 2 + index:04d}"
         okta.post(
-            path,
-            params={"activate": "true"},
-            json={"factorType": "sms", "provider": "OKTA", "profile": {"phoneNumber": phone}},
+            f"/api/v1/users/{user_id}/authenticator-enrollments/phone",
+            json={
+                "authenticatorId": authenticator_ids["phone_number"],
+                "profile": {"phoneNumber": phone},
+            },
         )
     elif factor == "totp":
         enrolled = okta.post(path, json={"factorType": "token:software:totp", "provider": "GOOGLE"})

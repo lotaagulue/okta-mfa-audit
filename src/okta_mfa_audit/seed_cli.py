@@ -28,7 +28,7 @@ from okta_mfa_audit.seed import (
     teardown_seed,
 )
 
-SEEDER_SCOPES = ("okta.users.manage", "okta.groups.manage")
+SEEDER_SCOPES = ("okta.users.manage", "okta.groups.manage", "okta.authenticators.read")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -91,6 +91,8 @@ def main(
         return EXIT_ERROR
     except OktaAPIError as exc:
         _fail(str(exc))
+        for cause in exc.causes:  # seed data is synthetic, so causes are safe to show
+            _fail(f"  cause: {cause}")
         if args.apply and not args.teardown:
             _fail("a seed user may be half-created; reset with --teardown --apply, then --apply")
         return EXIT_ERROR

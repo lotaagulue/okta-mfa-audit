@@ -30,11 +30,15 @@ class OktaAPIError(Exception):
         status: int | None = None,
         error_code: str | None = None,
         error_id: str | None = None,
+        causes: tuple[str, ...] = (),
     ) -> None:
         super().__init__(message)
         self.status = status
         self.error_code = error_code
         self.error_id = error_id
+        # Okta's errorCauses summaries. Kept out of the message because they can
+        # quote submitted values; callers decide whether they are safe to show.
+        self.causes = causes
 
 
 class OktaRateLimitError(OktaAPIError):
@@ -164,11 +168,18 @@ def _api_error(response: httpx.Response) -> OktaAPIError:
         _str_or_none(body.get(k)) for k in ("errorCode", "errorSummary", "errorId")
     )
     detail = f" {code}: {summary}" if code else ""
+    raw_causes = body.get("errorCauses")
+    causes = tuple(
+        c["errorSummary"]
+        for c in (raw_causes if isinstance(raw_causes, list) else [])
+        if isinstance(c, dict) and isinstance(c.get("errorSummary"), str)
+    )
     return OktaAPIError(
         f"{where} returned {response.status_code}{detail}",
         status=response.status_code,
         error_code=code,
         error_id=error_id,
+        causes=causes,
     )
 
 

@@ -244,3 +244,11 @@ def test_seed_requests_carry_only_seed_logins_and_creator_plus_addresses() -> No
                 assert address.endswith("@example.com") or address.startswith(
                     "creator+mfa-audit-seed-"
                 ), address
+
+
+def test_sms_uses_the_identity_engine_phone_enrollment_endpoint() -> None:
+    org = FakeOrg()
+    seed(org)
+    phone_posts = [r for r in org.writes if r.url.path.endswith("/authenticator-enrollments/phone")]
+    assert len(phone_posts) == 2  # sms and suspended users
+    assert json.loads(phone_posts[0].content)["authenticatorId"] == "autPHONE"

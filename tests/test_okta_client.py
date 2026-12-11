@@ -206,3 +206,20 @@ def test_writes_are_not_retried_on_5xx_because_they_may_have_been_applied() -> N
     with pytest.raises(OktaAPIError, match="503"):
         make_with(script, FakeSleep()).post("/api/v1/users", json={})
     assert len(script.requests) == 1
+
+
+def test_error_causes_are_kept_separately_and_not_in_the_message() -> None:
+    script = Scripted(
+        httpx.Response(
+            400,
+            json={
+                "errorCode": "E0000001",
+                "errorSummary": "Api validation failed: factorEnrollRequest",
+                "errorCauses": [{"errorSummary": "phoneNumber: invalid"}, {"other": 1}],
+            },
+        )
+    )
+    with pytest.raises(OktaAPIError) as exc:
+        make(script).post("/api/v1/users/00u1/factors", json={})
+    assert exc.value.causes == ("phoneNumber: invalid",)
+    assert "phoneNumber: invalid" not in str(exc.value)
