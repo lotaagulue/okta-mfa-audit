@@ -44,6 +44,11 @@ class FakeOrg:
     now: float = field(default_factory=time.time)
     # Free orgs: profile emails must be on the org creator's email domain.
     creator_email_domain: str = "creator.example.net"
+    # Identity Engine auto-enrolls the Email authenticator (ACTIVE) when an
+    # activated user has a primary email. Observed live; enrolling it again
+    # through /factors then fails with 404 E0000007 naming the existing factor.
+    auto_enroll_email: bool = True
+    email_enrollments: dict[str, str] = field(default_factory=dict)  # user id -> enrollment id
     users: dict[str, dict[str, Any]] = field(default_factory=dict)
     passwords: dict[str, str] = field(default_factory=dict)
     groups: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -92,6 +97,11 @@ class FakeOrg:
             ("POST", r"/api/v1/users/([^/]+)/factors", self._enroll),
             ("POST", r"/api/v1/users/([^/]+)/factors/([^/]+)/lifecycle/activate", self._activate),
             ("GET", r"/api/v1/users/([^/]+)/authenticator-enrollments", self._enrollments),
+            (
+                "DELETE",
+                r"/api/v1/users/([^/]+)/authenticator-enrollments/([^/]+)",
+                self._delete_enrollment,
+            ),
             ("GET", r"/api/v1/groups", self._list_groups),
             ("POST", r"/api/v1/groups", self._create_group),
             ("DELETE", r"/api/v1/groups/([^/]+)", self._delete_group),
@@ -142,6 +152,8 @@ class FakeOrg:
         password = body.get("credentials", {}).get("password", {}).get("value")
         if password:
             self.passwords[uid] = password
+        if activate and self.auto_enroll_email and body["profile"].get("email"):
+            self.email_enrollments[uid] = self._new_id("emf")
         return httpx.Response(200, json=self.users[uid])
 
     def _get_user(self, _r: httpx.Request, _b: Any, id_or_login: str) -> httpx.Response:
@@ -199,6 +211,19 @@ class FakeOrg:
 
     def _enroll(self, request: httpx.Request, body: Any, uid: str) -> httpx.Response:
         factor_type = body["factorType"]
+        if factor_type == "email":
+            if uid in self.email_enrollments:
+                existing = self.email_enrollments[uid]
+                return _error(
+                    404, "E0000007", f"Not found: Resource not found: {existing} (UserFactor)"
+                )
+            if request.url.params.get("activate") != "true":
+                return _error(400, "E0000001", "seeder should auto-activate email")
+            self.email_enrollments[uid] = self._new_id("emf")
+            self.factors[uid].append(
+                {"id": "_email_profile", "profile": dict(body.get("profile", {}))}
+            )
+            return httpx.Response(200, json={"id": self.email_enrollments[uid], "status": "ACTIVE"})
         fid = self._new_id("fac")
         factor: dict[str, Any] = {
             "id": fid,
@@ -227,17 +252,48 @@ class FakeOrg:
         factor["status"] = "ACTIVE"
         return httpx.Response(200, json=factor)
 
+    def real_factors(self, uid: str) -> list[dict[str, Any]]:
+        return [f for f in self.factors[uid] if f["id"] != "_email_profile"]
+
+    def enrolled_email_profile(self, uid: str) -> dict[str, Any] | None:
+        return next((f["profile"] for f in self.factors[uid] if f["id"] == "_email_profile"), None)
+
     def _list_factors(self, _r: httpx.Request, _b: Any, uid: str) -> httpx.Response:
-        return httpx.Response(200, json=self.factors[uid])
+        # Like the live org, /factors does not list the email authenticator.
+        return httpx.Response(200, json=self.real_factors(uid))
 
     def _enrollments(self, _r: httpx.Request, _b: Any, uid: str) -> httpx.Response:
         enrollments = []
         if uid in self.passwords:
-            enrollments.append({"key": "okta_password", "type": "password", "status": "ACTIVE"})
-        for f in self.factors[uid]:
+            enrollments.append(
+                {
+                    "id": f"lae{uid[3:]}",
+                    "key": "okta_password",
+                    "type": "password",
+                    "status": "ACTIVE",
+                }
+            )
+        if uid in self.email_enrollments:
+            enrollments.append(
+                {
+                    "id": self.email_enrollments[uid],
+                    "key": "okta_email",
+                    "type": "email",
+                    "status": "ACTIVE",
+                }
+            )
+        for f in self.real_factors(uid):
             key = ENROLLMENT_KEY[f["factorType"]]
-            enrollments.append({"key": key, "type": "x", "name": key, "status": f["status"]})
+            enrollments.append(
+                {"id": f["id"], "key": key, "type": "x", "name": key, "status": f["status"]}
+            )
         return httpx.Response(200, json=enrollments)
+
+    def _delete_enrollment(self, _r: httpx.Request, _b: Any, uid: str, eid: str) -> httpx.Response:
+        if self.email_enrollments.get(uid) == eid:
+            del self.email_enrollments[uid]
+            return httpx.Response(204)
+        return _error(404, "E0000007", "Not found")
 
 
 def _error(status: int, code: str, summary: str) -> httpx.Response:

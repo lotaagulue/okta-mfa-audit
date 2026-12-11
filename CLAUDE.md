@@ -56,6 +56,9 @@ uv run python scripts/record_fixtures.py <name> [--from-raw]  # dev org -> sanit
   activated with a computed code; only sms/call/email auto-activate.
 - Free orgs reject user emails not on the org creator's domain (E0000001), so
   seed emails are plus addresses on `OKTA_SEED_EMAIL` (in `.env`, never in code).
+- Identity Engine auto-enrolls Email (ACTIVE) for every activated user with a
+  primary email, so real users are rarely "no MFA"; re-enrolling email via
+  /factors returns 404 E0000007. The seeder deletes it for the no-MFA user.
 - `pytest-httpx` does not support httpx 0.29; use `httpx.MockTransport`.
 - Auth is DPoP with an **ephemeral per-process key** (`auth.py`), separate from
   the client-assertion key. Resource-request proofs carry `ath` and no nonce

@@ -53,13 +53,13 @@ def test_seeded_org_audits_to_the_planned_tiers() -> None:
     expected = {
         "no-mfa": (T.NO_MFA, "ACTIVE"),
         "email-only": (T.PHISHABLE_ONLY, "ACTIVE"),
-        "sms-only": (T.PHISHABLE_ONLY, "ACTIVE"),
+        "sms": (T.PHISHABLE_ONLY, "ACTIVE"),
         "totp": (T.MFA_NOT_PHISHING_RESISTANT, "ACTIVE"),
         "staged": (T.NO_MFA, "STAGED"),
         "suspended": (T.PHISHABLE_ONLY, "SUSPENDED"),
-        # Hand-enrolled later; until then they have only a password.
-        "passkey": (T.NO_MFA, "ACTIVE"),
-        "fastpass": (T.NO_MFA, "ACTIVE"),
+        # Hand-enrolled later; until then only password + auto-enrolled email.
+        "passkey": (T.PHISHABLE_ONLY, "ACTIVE"),
+        "fastpass": (T.PHISHABLE_ONLY, "ACTIVE"),
     }
     assert {slug for slug in expected} == {u.slug for u in SEED_USERS}
     for slug, (tier, status) in expected.items():
@@ -76,7 +76,7 @@ def test_admins_group_mixes_strong_and_weak_users_for_the_threshold_demo() -> No
         for u in org.users.values()
         if ADMINS_GROUP in org.group_names(u["id"])
     }
-    assert admins == {login_for("passkey"), login_for("fastpass"), login_for("sms-only")}
+    assert admins == {login_for("passkey"), login_for("fastpass"), login_for("sms")}
 
 
 def test_automated_users_get_unique_random_passwords_and_manual_users_the_prompted_one() -> None:
@@ -105,7 +105,7 @@ def test_totp_is_activated_with_a_valid_code_and_the_secret_is_not_logged() -> N
     seed(org, log=log)
 
     uid = org.by_login(login_for("totp"))["id"]
-    [factor] = org.factors[uid]
+    [factor] = org.real_factors(uid)
     assert (factor["factorType"], factor["status"]) == ("token:software:totp", "ACTIVE")
     secret = org.secrets[factor["id"]]
     assert not any(secret in line for line in log)
@@ -152,7 +152,11 @@ def test_teardown_removes_only_seed_users_and_groups() -> None:
 
     assert list(org.users) == [real]
     assert org.groups == {}
-    deletes = [r for r in org.writes if r.method == "DELETE" and "/users/" in r.url.path]
+    deletes = [
+        r
+        for r in org.writes
+        if r.method == "DELETE" and re.fullmatch(r"/api/v1/users/[^/]+", r.url.path)
+    ]
     assert len(deletes) == len(SEED_USERS)
 
 
@@ -191,12 +195,31 @@ def test_profile_emails_are_plus_addresses_on_the_creators_mailbox() -> None:
         assert profile["email"] == f"creator+mfa-audit-seed-{s.slug}@creator.example.net"
 
 
-def test_email_factor_targets_the_plus_address() -> None:
-    org = FakeOrg()
+def test_auto_enrolled_email_is_reused_not_enrolled_again() -> None:
+    org = FakeOrg()  # auto-enrolls email, like the live org
+    seed(org)
+    email_posts = [
+        r for r in org.writes if r.url.path.endswith("/factors") and b'"email"' in r.content
+    ]
+    assert email_posts == []
+
+
+def test_email_is_enrolled_on_the_plus_address_when_okta_did_not_auto_enroll() -> None:
+    org = FakeOrg(auto_enroll_email=False)
     seed(org)
     uid = org.by_login(login_for("email-only"))["id"]
-    [factor] = org.factors[uid]
-    assert factor["profile"]["email"] == "creator+mfa-audit-seed-email-only@creator.example.net"
+    assert org.enrolled_email_profile(uid) == {
+        "email": "creator+mfa-audit-seed-email-only@creator.example.net"
+    }
+    assert org.by_login(login_for("no-mfa"))["id"] not in org.email_enrollments
+
+
+def test_no_mfa_user_has_its_auto_enrolled_email_removed() -> None:
+    org = FakeOrg()
+    seed(org)
+    uid = org.by_login(login_for("no-mfa"))["id"]
+    assert uid not in org.email_enrollments
+    assert org.by_login(login_for("email-only"))["id"] in org.email_enrollments
 
 
 @pytest.mark.parametrize("bad", ["", "not-an-email", "a+b@example.net", "@example.net"])

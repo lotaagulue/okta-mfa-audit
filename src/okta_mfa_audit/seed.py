@@ -46,12 +46,15 @@ class SeedUser:
     status: str = "ACTIVE"  # ACTIVE | STAGED | SUSPENDED
     admin: bool = False
     manual_step: str | None = None  # hand enrollment still needed after seeding
+    # Identity Engine auto-enrolls email for every activated user; remove it to
+    # get a genuinely MFA-less user.
+    remove_email: bool = False
 
 
 SEED_USERS: tuple[SeedUser, ...] = (
-    SeedUser("no-mfa"),
+    SeedUser("no-mfa", remove_email=True),
     SeedUser("email-only", factors=("email",)),
-    SeedUser("sms-only", factors=("sms",), admin=True),
+    SeedUser("sms", factors=("sms",), admin=True),
     SeedUser("totp", factors=("totp",)),
     SeedUser("staged", status="STAGED"),
     SeedUser("suspended", factors=("sms",), status="SUSPENDED"),
@@ -125,6 +128,8 @@ def apply_seed(
         okta.put(f"/api/v1/groups/{groups[SEED_GROUP]}/users/{user_id}")
         if s.admin:
             okta.put(f"/api/v1/groups/{groups[ADMINS_GROUP]}/users/{user_id}")
+        if s.remove_email:
+            _remove_email(okta, user_id)
         for index, factor in enumerate(s.factors):
             _enroll(okta, user_id, s, factor, index, clock, email_for(s.slug, creator_email))
         if s.status == "SUSPENDED":
@@ -208,6 +213,8 @@ def _enroll(
 ) -> None:
     path = f"/api/v1/users/{user_id}/factors"
     if factor == "email":
+        if _email_enrollments(okta, user_id):
+            return  # Okta already enrolled the primary email
         okta.post(
             path,
             params={"activate": "true"},
@@ -234,6 +241,16 @@ def _enroll(
         )
     else:  # pragma: no cover - SEED_USERS is static
         raise ValueError(f"unknown seed factor {factor}")
+
+
+def _email_enrollments(okta: OktaClient, user_id: str) -> list[str]:
+    enrollments = okta.get(f"/api/v1/users/{user_id}/authenticator-enrollments")
+    return [str(e["id"]) for e in enrollments if e.get("key") == "okta_email"]
+
+
+def _remove_email(okta: OktaClient, user_id: str) -> None:
+    for enrollment_id in _email_enrollments(okta, user_id):
+        okta.delete(f"/api/v1/users/{user_id}/authenticator-enrollments/{enrollment_id}")
 
 
 # --------------------------------------------------------------------------- teardown
