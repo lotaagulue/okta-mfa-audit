@@ -6,6 +6,7 @@ import argparse
 import os
 import sys
 from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -20,11 +21,30 @@ from okta_mfa_audit.config import (
     parse_dotenv,
     read_macos_keychain,
 )
+from okta_mfa_audit.okta_client import OktaAPIError, OktaClient
+from okta_mfa_audit.posture import collect_postures
+from okta_mfa_audit.report import write_report
+from okta_mfa_audit.summary import Thresholds, summarize
 
 READER_SCOPES = ("okta.users.read",)
 
 EXIT_OK = 0
+EXIT_THRESHOLD = 1
 EXIT_ERROR = 2
+
+
+def _non_negative_int(text: str) -> int:
+    value = int(text)
+    if value < 0:
+        raise argparse.ArgumentTypeError("must be 0 or more")
+    return value
+
+
+def _percentage(text: str) -> float:
+    value = float(text)
+    if not 0.0 <= value <= 100.0:
+        raise argparse.ArgumentTypeError("must be between 0 and 100")
+    return value
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -37,6 +57,37 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser(
         "check-auth",
         help="get a token for the read-only app and make one API call; prints no user data",
+    )
+    report = commands.add_parser(
+        "report",
+        help="audit every user's MFA posture; exit 1 if a threshold is breached",
+        description="Writes users.csv, report.md and summary.json to a new folder under --out. "
+        "Exit codes: 0 pass, 1 threshold breached, 2 error.",
+    )
+    report.add_argument("--out", type=Path, default=Path("reports"), help="default: reports/")
+    report.add_argument(
+        "--max-risky",
+        type=_non_negative_int,
+        metavar="N",
+        help="fail if more than N in-scope users have no MFA or only phishable factors",
+    )
+    report.add_argument(
+        "--max-risky-pct",
+        type=_percentage,
+        metavar="PCT",
+        help="fail if more than PCT%% of in-scope users are risky",
+    )
+    report.add_argument(
+        "--require-phr-group",
+        action="append",
+        default=[],
+        metavar="GROUP",
+        help="fail unless every in-scope member of GROUP is phishing-resistant (repeatable)",
+    )
+    report.add_argument(
+        "--include-inactive",
+        action="store_true",
+        help="also count STAGED, PROVISIONED and SUSPENDED users",
     )
     return parser
 
@@ -54,7 +105,9 @@ def main(
         env = environ if environ is not None else _default_environ()
         if args.command == "check-auth":
             return check_auth(env, transport, keychain)
-    except (ConfigError, OktaAuthError) as exc:
+        if args.command == "report":
+            return run_report(args, env, transport, keychain)
+    except (ConfigError, OktaAuthError, OktaAPIError) as exc:
         _fail(str(exc))
         return EXIT_ERROR
     except httpx.TransportError as exc:
@@ -63,9 +116,9 @@ def main(
     raise AssertionError(f"unhandled command {args.command}")  # pragma: no cover
 
 
-def check_auth(
+def _reader_session(
     env: Mapping[str, str], transport: httpx.BaseTransport | None, keychain: KeychainReader
-) -> int:
+) -> tuple[httpx.Client, OktaAuth]:
     creds = load_credentials(env, role="reader", keychain=keychain)
     auth = OktaAuth(
         org_url=creds.org_url,
@@ -74,13 +127,52 @@ def check_auth(
         private_key=creds.private_key,
         scopes=READER_SCOPES,
     )
-    with httpx.Client(
-        base_url=creds.org_url, auth=auth, transport=transport, timeout=30.0
-    ) as client:
+    client = httpx.Client(base_url=creds.org_url, auth=auth, transport=transport, timeout=30.0)
+    return client, auth
+
+
+def run_report(
+    args: argparse.Namespace,
+    env: Mapping[str, str],
+    transport: httpx.BaseTransport | None,
+    keychain: KeychainReader,
+) -> int:
+    thresholds = Thresholds(
+        max_risky=args.max_risky,
+        max_risky_pct=args.max_risky_pct,
+        require_phr_groups=tuple(args.require_phr_group),
+        include_inactive=args.include_inactive,
+    )
+    client, _ = _reader_session(env, transport, keychain)
+    with client:
+        users = collect_postures(OktaClient(client))
+    summary = summarize(users, thresholds)
+    run_dir = write_report(args.out, users, summary, generated_at=datetime.now(UTC))
+
+    # Counts and violations only: CI logs may be public. Per-user detail is in run_dir.
+    print(f"users: {summary.total_users} total, {summary.in_scope} in scope")
+    for tier, count in summary.by_tier.items():
+        print(f"  {tier.value}: {count}")
+    print(f"risky: {summary.risky} of {summary.in_scope} in-scope users ({summary.risky_pct}%)")
+    print(f"report: {run_dir}")
+    if summary.passed:
+        print("PASS")
+        return EXIT_OK
+    print("FAIL")
+    for violation in summary.violations:
+        print(f"  - {violation}")
+    return EXIT_THRESHOLD
+
+
+def check_auth(
+    env: Mapping[str, str], transport: httpx.BaseTransport | None, keychain: KeychainReader
+) -> int:
+    client, auth = _reader_session(env, transport, keychain)
+    with client:
         # limit=1 proves access with minimal data; the body is never printed.
         response = client.get("/api/v1/users", params={"limit": "1"})
 
-    host = httpx.URL(creds.org_url).host
+    host = client.base_url.host
     print(f"✓ token issued by {host} (type: {auth.token_type})")
     print(f"✓ granted scopes: {' '.join(auth.granted_scopes) or '(none reported)'}")
     if response.status_code == 200:

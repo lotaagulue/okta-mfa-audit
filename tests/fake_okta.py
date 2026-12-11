@@ -48,6 +48,9 @@ class FakeOkta:
     token_error: tuple[int, str, str] | None = None
     rotate_nonce_every_request: bool = False
     users: list[dict[str, object]] = field(default_factory=list)
+    groups_by_user: dict[str, list[dict[str, object]]] = field(default_factory=dict)
+    enrollments_by_user: dict[str, list[dict[str, object]]] = field(default_factory=dict)
+    factors_by_user: dict[str, list[dict[str, object]]] = field(default_factory=dict)
     # When set, every authorised API call fails with this (status, Okta error body).
     api_error: tuple[int, dict[str, object]] | None = None
     _token_counter: itertools.count[int] = field(default_factory=lambda: itertools.count(1))
@@ -125,9 +128,40 @@ class FakeOkta:
             )
         if self.api_error is not None:
             return httpx.Response(self.api_error[0], json=self.api_error[1])
-        if request.url.path == "/api/v1/users":
+        path = request.url.path
+        if path == "/api/v1/users":
             return httpx.Response(200, json=self.users)
-        return httpx.Response(200, json=[])
+        for suffix, data in (
+            ("/groups", self.groups_by_user),
+            ("/authenticator-enrollments", self.enrollments_by_user),
+            ("/factors", self.factors_by_user),
+        ):
+            if path.startswith("/api/v1/users/") and path.endswith(suffix):
+                user_id = path.removeprefix("/api/v1/users/").removesuffix(suffix)
+                return httpx.Response(200, json=data.get(user_id, []))
+        return httpx.Response(404, json={"errorCode": "E0000007", "errorSummary": "Not found"})
+
+    def add_user(
+        self,
+        user_id: str,
+        login: str,
+        *,
+        status: str = "ACTIVE",
+        groups: tuple[str, ...] = ("Everyone",),
+        enrollments: tuple[str, ...] = ("okta_password",),
+        factors: tuple[str, ...] = (),
+    ) -> None:
+        """Add a user shaped like the recorded fixtures."""
+        self.users.append({"id": user_id, "status": status, "profile": {"login": login}})
+        self.groups_by_user[user_id] = [
+            {"id": f"00g{name}", "profile": {"name": name}} for name in groups
+        ]
+        self.enrollments_by_user[user_id] = [
+            {"key": key, "type": "x", "name": key, "status": "ACTIVE"} for key in enrollments
+        ]
+        self.factors_by_user[user_id] = [
+            {"factorType": ft, "provider": "OKTA", "status": "ACTIVE"} for ft in factors
+        ]
 
 
 def _oauth_error(
