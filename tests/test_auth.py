@@ -102,3 +102,68 @@ def test_token_request_answers_the_dpop_nonce_challenge_with_an_ephemeral_key(
 
     client_jwk = jwt.algorithms.RSAAlgorithm.to_jwk(client_key.public_key(), as_dict=True)
     assert public_jwk["n"] != client_jwk["n"], "DPoP key must not be the client-assertion key"
+
+
+def test_api_requests_present_the_token_with_a_request_bound_dpop_proof(
+    okta: FakeOkta, client_key: rsa.RSAPrivateKey, clock: FakeClock
+) -> None:
+    response = make_client(okta, client_key, clock).get("/api/v1/users", params={"limit": "200"})
+
+    assert response.status_code == 200
+    [api_request] = okta.api_requests
+    assert api_request.headers["Authorization"] == "DPoP access-token-1"
+
+    proof = api_request.headers["DPoP"]
+    header = jwt.get_unverified_header(proof)
+    token_proof_jwk = jwt.get_unverified_header(okta.token_requests[-1].headers["DPoP"])["jwk"]
+    assert header["jwk"] == token_proof_jwk, "API proofs must use the key the token is bound to"
+    claims = jwt.decode(proof, jwt.PyJWK(header["jwk"]).key, algorithms=["RS256"])
+    assert claims["htm"] == "GET"
+    assert claims["htu"] == f"{ORG_URL}/api/v1/users", "htu excludes the query string"
+    # RFC 9449 ath: base64url(SHA-256(access token)), precomputed for "access-token-1".
+    assert claims["ath"] == "xbDyM5Wjs8mTAhnyPZlETAJ9RLSTjApm6mLfP1ASgro"
+    assert claims["iat"] == int(clock.now)
+
+
+def test_token_is_reused_until_shortly_before_expiry_then_refreshed(
+    okta: FakeOkta, client_key: rsa.RSAPrivateKey, clock: FakeClock
+) -> None:
+    client = make_client(okta, client_key, clock)  # Okta issues 3600s tokens
+
+    client.get("/api/v1/users")
+    client.get("/api/v1/users")
+    assert len(okta.token_requests) == 2, "one nonce challenge + one token, then cached"
+
+    clock.advance(3500)  # 100s left: still comfortably valid
+    client.get("/api/v1/users")
+    assert len(okta.token_requests) == 2
+
+    clock.advance(60)  # 40s left: inside the refresh margin
+    client.get("/api/v1/users")
+    assert len(okta.token_requests) == 3, "known nonce is reused, so no second challenge"
+    assert okta.api_requests[-1].headers["Authorization"] == "DPoP access-token-2"
+
+
+def test_rejected_token_is_refreshed_and_the_request_retried_once(
+    okta: FakeOkta, client_key: rsa.RSAPrivateKey, clock: FakeClock
+) -> None:
+    client = make_client(okta, client_key, clock)
+    client.get("/api/v1/users")
+    okta.revoke_tokens()
+
+    response = client.get("/api/v1/users")
+
+    assert response.status_code == 200
+    statuses = [r.headers["Authorization"] for r in okta.api_requests]
+    assert statuses == ["DPoP access-token-1", "DPoP access-token-1", "DPoP access-token-2"]
+
+
+def test_persistent_401_is_returned_after_a_single_retry(
+    okta: FakeOkta, client_key: rsa.RSAPrivateKey, clock: FakeClock
+) -> None:
+    okta.reject_all_tokens = True
+
+    response = make_client(okta, client_key, clock).get("/api/v1/users")
+
+    assert response.status_code == 401
+    assert len(okta.api_requests) == 2

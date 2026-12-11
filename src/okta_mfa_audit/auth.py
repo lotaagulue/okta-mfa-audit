@@ -6,6 +6,8 @@ Uses the org authorization server with a private_key_jwt client assertion
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import time
 import uuid
 from collections.abc import Callable, Generator, Sequence
@@ -18,6 +20,8 @@ from jwt.algorithms import RSAAlgorithm
 
 CLIENT_ASSERTION_TYPE = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
 ASSERTION_LIFETIME_SECONDS = 300
+# Refresh this long before Okta's stated expiry, so a token never expires mid-request.
+REFRESH_MARGIN_SECONDS = 60
 
 
 class OktaAuth(httpx.Auth):
@@ -40,6 +44,7 @@ class OktaAuth(httpx.Auth):
         self._scopes = tuple(scopes)
         self._clock = clock
         self._access_token: str | None = None
+        self._expires_at = 0.0
         # Ephemeral DPoP key: lives only in this process, so a leaked access
         # token is useless without it.
         self._dpop_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -47,14 +52,35 @@ class OktaAuth(httpx.Auth):
         self._dpop_nonce: str | None = None
 
     def auth_flow(self, request: httpx.Request) -> Generator[httpx.Request, httpx.Response, None]:
-        if self._access_token is None:
+        token = self._access_token
+        if token is None or self._clock() >= self._expires_at - REFRESH_MARGIN_SECONDS:
+            token = yield from self._refresh_token()
+        self._sign(request, token)
+        response = yield request
+
+        if response.status_code == 401:
+            # Token revoked or expired early: refresh once and retry. A second
+            # 401 is returned as-is for the caller to handle.
+            token = yield from self._refresh_token()
+            self._sign(request, token)
+            yield request
+
+    def _refresh_token(self) -> Generator[httpx.Request, httpx.Response, str]:
+        requested_at = self._clock()
+        token_response = yield self._token_request()
+        if _oauth_error(token_response) == "use_dpop_nonce":
+            self._dpop_nonce = token_response.headers.get("dpop-nonce")
             token_response = yield self._token_request()
-            if _oauth_error(token_response) == "use_dpop_nonce":
-                self._dpop_nonce = token_response.headers.get("dpop-nonce")
-                token_response = yield self._token_request()
-            self._access_token = token_response.json()["access_token"]
-        request.headers["Authorization"] = f"Bearer {self._access_token}"
-        yield request
+        payload = token_response.json()
+        token: str = payload["access_token"]
+        self._access_token = token
+        self._expires_at = requested_at + float(payload["expires_in"])
+        return token
+
+    def _sign(self, request: httpx.Request, access_token: str) -> None:
+        htu = str(request.url.copy_with(query=None, fragment=None))
+        request.headers["Authorization"] = f"DPoP {access_token}"
+        request.headers["DPoP"] = self._dpop_proof(request.method, htu, access_token=access_token)
 
     def _token_request(self) -> httpx.Request:
         body = urlencode(
@@ -76,15 +102,20 @@ class OktaAuth(httpx.Auth):
             },
         )
 
-    def _dpop_proof(self, method: str, url: str) -> str:
+    def _dpop_proof(self, method: str, url: str, *, access_token: str | None = None) -> str:
         claims: dict[str, object] = {
             "htm": method,
             "htu": url,
             "iat": int(self._clock()),
             "jti": uuid.uuid4().hex,
         }
-        if self._dpop_nonce is not None:
-            claims["nonce"] = self._dpop_nonce
+        if access_token is None:
+            # Token endpoint proof: carries the authorization server's nonce.
+            if self._dpop_nonce is not None:
+                claims["nonce"] = self._dpop_nonce
+        else:
+            # Resource proof: binds to the token via its hash (RFC 9449 section 4.2).
+            claims["ath"] = _b64url(hashlib.sha256(access_token.encode()).digest())
         return jwt.encode(
             claims,
             self._dpop_key,
@@ -115,3 +146,7 @@ def _oauth_error(response: httpx.Response) -> str | None:
     except ValueError:
         return None
     return error if isinstance(error, str) else None
+
+
+def _b64url(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()

@@ -42,6 +42,8 @@ class FakeOkta:
     # challenge proofs that lack the current server nonce.
     dpop_nonce: str = "server-nonce-1"
     requests: list[httpx.Request] = field(default_factory=list)
+    valid_tokens: set[str] = field(default_factory=set)
+    reject_all_tokens: bool = False
     _token_counter: itertools.count[int] = field(default_factory=lambda: itertools.count(1))
 
     @property
@@ -56,11 +58,16 @@ class FakeOkta:
         return httpx.MockTransport(self._handle)
 
     def _handle(self, request: httpx.Request) -> httpx.Response:
-        self.requests.append(request)
+        # Snapshot: clients may re-sign and resend the same Request object.
+        self.requests.append(
+            httpx.Request(
+                request.method, request.url, headers=request.headers.copy(), content=request.read()
+            )
+        )
         if str(request.url) == TOKEN_URL:
             return self._token(request)
         if request.url.path.startswith("/api/"):
-            return httpx.Response(200, json=[])
+            return self._api(request)
         return httpx.Response(404, json={"errorCode": "E0000022"})
 
     def _token(self, request: httpx.Request) -> httpx.Response:
@@ -75,6 +82,7 @@ class FakeOkta:
                 headers={"dpop-nonce": self.dpop_nonce},
             )
         token = f"access-token-{next(self._token_counter)}"
+        self.valid_tokens.add(token)
         return httpx.Response(
             200,
             json={
@@ -84,6 +92,25 @@ class FakeOkta:
                 "scope": " ".join(parse_qs(request.content.decode()).get("scope", [""])),
             },
         )
+
+    def revoke_tokens(self) -> None:
+        """Simulate Okta invalidating every issued token (e.g. app key rotated)."""
+        self.valid_tokens.clear()
+
+    def _api(self, request: httpx.Request) -> httpx.Response:
+        scheme, _, token = request.headers.get("Authorization", "").partition(" ")
+        if (
+            self.reject_all_tokens
+            or scheme != "DPoP"
+            or token not in self.valid_tokens
+            or "DPoP" not in request.headers
+        ):
+            return httpx.Response(
+                401,
+                headers={"WWW-Authenticate": 'DPoP error="invalid_token"'},
+                json={"errorCode": "E0000011", "errorSummary": "Invalid token provided"},
+            )
+        return httpx.Response(200, json=[])
 
 
 def _oauth_error(
