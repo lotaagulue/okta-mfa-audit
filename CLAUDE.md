@@ -30,6 +30,7 @@ uv run okta-mfa-audit --help  # CLI
 uv run okta-mfa-audit check-auth                       # verify reader app (no user data)
 uv run okta-mfa-audit report --max-risky 0 \
   --require-phr-group Admins                            # exit 0 pass / 1 breach / 2 error
+uv run okta-mfa-audit diff reports/A reports/B [--fail-on-regression]  # counts only
 uv run okta-mfa-audit-seed [--apply] [--teardown]     # dev-org test users (dry run default)
 uv run python scripts/record_fixtures.py <name> [--from-raw]  # dev org -> sanitized fixture
 ```

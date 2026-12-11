@@ -21,6 +21,7 @@ from okta_mfa_audit.config import (
     parse_dotenv,
     read_macos_keychain,
 )
+from okta_mfa_audit.diff import diff_summaries, load_summary
 from okta_mfa_audit.okta_client import OktaAPIError, OktaClient
 from okta_mfa_audit.posture import collect_postures, fetch_not_for_mfa
 from okta_mfa_audit.report import write_report
@@ -89,7 +90,30 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also count STAGED, PROVISIONED and SUSPENDED users",
     )
+    diff = commands.add_parser(
+        "diff",
+        help="compare two runs (folders or summary.json files); counts only",
+        description="Exit codes: 0 ok, 1 regression with --fail-on-regression, 2 error.",
+    )
+    diff.add_argument("old", type=Path)
+    diff.add_argument("new", type=Path)
+    diff.add_argument(
+        "--fail-on-regression",
+        action="store_true",
+        help="exit 1 if risky users went up or phishing-resistant users went down",
+    )
     return parser
+
+
+def run_diff(args: argparse.Namespace) -> int:
+    result = diff_summaries(load_summary(args.old), load_summary(args.new))
+    for line in result.lines():
+        print(line)
+    if result.regressed:
+        print("REGRESSION: more risky users or fewer phishing-resistant users than before")
+        if args.fail_on_regression:
+            return EXIT_THRESHOLD
+    return EXIT_OK
 
 
 def main(
@@ -102,6 +126,8 @@ def main(
     args = build_parser().parse_args(argv)
     keychain = keychain or read_macos_keychain
     try:
+        if args.command == "diff":  # offline: needs no credentials or .env
+            return run_diff(args)
         env = environ if environ is not None else _default_environ()
         if args.command == "check-auth":
             return check_auth(env, transport, keychain)
