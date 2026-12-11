@@ -22,11 +22,11 @@ from okta_mfa_audit.config import (
     read_macos_keychain,
 )
 from okta_mfa_audit.okta_client import OktaAPIError, OktaClient
-from okta_mfa_audit.posture import collect_postures
+from okta_mfa_audit.posture import collect_postures, fetch_not_for_mfa
 from okta_mfa_audit.report import write_report
 from okta_mfa_audit.summary import Thresholds, summarize
 
-READER_SCOPES = ("okta.users.read",)
+READER_SCOPES = ("okta.users.read", "okta.authenticators.read")
 
 EXIT_OK = 0
 EXIT_THRESHOLD = 1
@@ -145,9 +145,13 @@ def run_report(
     )
     client, _ = _reader_session(env, transport, keychain)
     with client:
-        users = collect_postures(OktaClient(client))
+        okta = OktaClient(client)
+        not_for_mfa = fetch_not_for_mfa(okta)
+        users = collect_postures(okta, not_for_mfa=frozenset(not_for_mfa))
     summary = summarize(users, thresholds)
-    run_dir = write_report(args.out, users, summary, generated_at=datetime.now(UTC))
+    run_dir = write_report(
+        args.out, users, summary, generated_at=datetime.now(UTC), not_for_mfa=not_for_mfa
+    )
 
     # Counts and violations only: CI logs may be public. Per-user detail is in run_dir.
     print(f"users: {summary.total_users} total, {summary.in_scope} in scope")
@@ -169,23 +173,29 @@ def check_auth(
 ) -> int:
     client, auth = _reader_session(env, transport, keychain)
     with client:
-        # limit=1 proves access with minimal data; the body is never printed.
-        response = client.get("/api/v1/users", params={"limit": "1"})
+        # limit=1 proves access with minimal data; bodies are never printed.
+        responses = [
+            ("/api/v1/users", client.get("/api/v1/users", params={"limit": "1"})),
+            ("/api/v1/authenticators", client.get("/api/v1/authenticators")),
+        ]
 
     host = client.base_url.host
     print(f"✓ token issued by {host} (type: {auth.token_type})")
     print(f"✓ granted scopes: {' '.join(auth.granted_scopes) or '(none reported)'}")
-    if response.status_code == 200:
-        print("✓ GET /api/v1/users: 200")
-        return EXIT_OK
-
-    _fail(f"GET /api/v1/users returned {response.status_code}{_okta_error(response)}")
-    if response.status_code == 403:
-        _fail(
-            "the app needs the okta.users.read scope granted (Okta API Scopes tab) "
-            "and an admin role assigned (Admin roles tab, e.g. Read-only Administrator)"
-        )
-    return EXIT_ERROR
+    failed = False
+    for path, response in responses:
+        if response.status_code == 200:
+            print(f"✓ GET {path}: 200")
+            continue
+        failed = True
+        _fail(f"GET {path} returned {response.status_code}{_okta_error(response)}")
+        if response.status_code == 403:
+            _fail(
+                f"the app needs the {' and '.join(READER_SCOPES)} scopes granted "
+                "(Okta API Scopes tab) and an admin role assigned (Admin roles tab, "
+                "e.g. Read-only Administrator)"
+            )
+    return EXIT_ERROR if failed else EXIT_OK
 
 
 def _okta_error(response: httpx.Response) -> str:

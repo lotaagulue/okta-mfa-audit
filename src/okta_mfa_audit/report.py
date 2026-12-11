@@ -11,7 +11,7 @@ import csv
 import io
 import json
 import os
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -47,15 +47,21 @@ CSV_COLUMNS = (
 
 
 def write_report(
-    out_dir: Path, users: Sequence[UserPosture], summary: Summary, *, generated_at: datetime
+    out_dir: Path,
+    users: Sequence[UserPosture],
+    summary: Summary,
+    *,
+    generated_at: datetime,
+    not_for_mfa: Mapping[str, str] | None = None,
 ) -> Path:
+    not_for_mfa = not_for_mfa or {}
     run_dir = out_dir / generated_at.strftime("%Y-%m-%dT%H%M%SZ")
     out_dir.mkdir(parents=True, exist_ok=True)
     run_dir.mkdir(mode=0o700)  # raises FileExistsError rather than overwrite a run
     os.chmod(run_dir, 0o700)  # mkdir's mode is filtered by the umask
     _write_private(run_dir / "users.csv", _csv(users, summary))
-    _write_private(run_dir / "report.md", _markdown(users, summary, generated_at))
-    _write_private(run_dir / "summary.json", _summary_json(summary, generated_at))
+    _write_private(run_dir / "report.md", _markdown(users, summary, generated_at, not_for_mfa))
+    _write_private(run_dir / "summary.json", _summary_json(summary, generated_at, not_for_mfa))
     return run_dir
 
 
@@ -126,7 +132,7 @@ def _yes_no(flag: bool) -> str:
 # --------------------------------------------------------------------------- json
 
 
-def _summary_json(summary: Summary, generated_at: datetime) -> str:
+def _summary_json(summary: Summary, generated_at: datetime, not_for_mfa: Mapping[str, str]) -> str:
     t = summary.thresholds
     data: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
@@ -147,6 +153,7 @@ def _summary_json(summary: Summary, generated_at: datetime) -> str:
             "include_inactive": t.include_inactive,
         },
         "violations": list(summary.violations),
+        "authenticators_not_counted": dict(sorted(not_for_mfa.items())),
     }
     return json.dumps(data, indent=2) + "\n"
 
@@ -167,7 +174,12 @@ def _table(header: Sequence[str], rows: Iterable[Sequence[str]]) -> list[str]:
     return lines
 
 
-def _markdown(users: Sequence[UserPosture], summary: Summary, generated_at: datetime) -> str:
+def _markdown(
+    users: Sequence[UserPosture],
+    summary: Summary,
+    generated_at: datetime,
+    not_for_mfa: Mapping[str, str],
+) -> str:
     t = summary.thresholds
     scope_note = (
         "all users" if t.include_inactive else f"statuses {', '.join(sorted(LIVE_STATUSES))}"
@@ -195,6 +207,14 @@ def _markdown(users: Sequence[UserPosture], summary: Summary, generated_at: date
     lines += _table(
         ("Tier", "Users"), ((TIER_LABELS[tier], str(summary.by_tier[tier])) for tier in PostureTier)
     )
+
+    if not_for_mfa:
+        lines += [
+            "",
+            "Authenticators not counted as MFA (org settings):",
+            "",
+        ]
+        lines += [f"- {_md(key)}: {_md(reason)}" for key, reason in sorted(not_for_mfa.items())]
 
     risky = [u for u in users if is_risky(u, t)]
     lines += ["", "## Risky users", ""]
@@ -250,6 +270,8 @@ def _markdown(users: Sequence[UserPosture], summary: Summary, generated_at: date
         "(`signed_nonce`) is enrolled. Whether sign-ins *require* phishing resistance is "
         "set by authentication policy, which this report does not evaluate.",
         "- Enrollments that are not ACTIVE are listed in Notes and never counted.",
+        "- Authenticators the org has made inactive or limited to recovery can't satisfy an "
+        "MFA prompt, so enrollments in them count as not MFA (listed under Summary).",
         "",
     ]
     return "\n".join(lines)

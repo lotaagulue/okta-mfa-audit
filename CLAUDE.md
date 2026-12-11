@@ -42,6 +42,8 @@ uv run python scripts/record_fixtures.py <name> [--from-raw]  # dev org -> sanit
   client secret is not allowed.
 - `OKTA_ORG_URL` is the API host (`https://integrator-NNN.okta.com`), not the
   `-admin` host.
+- Reader scopes: `okta.users.read` + `okta.authenticators.read` (org authenticator
+  settings: inactive or `allowedFor` recovery/none ⇒ enrollment counts as NOT_MFA).
 - Coverage uses `/users/{id}/authenticator-enrollments`, not `/users/{id}/factors`:
   the factors endpoint only returns factors in the highest-priority enrollment
   policy (evaluated with the *caller's* context) and can under-report.

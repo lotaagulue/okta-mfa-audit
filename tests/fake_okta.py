@@ -51,6 +51,12 @@ class FakeOkta:
     groups_by_user: dict[str, list[dict[str, object]]] = field(default_factory=dict)
     enrollments_by_user: dict[str, list[dict[str, object]]] = field(default_factory=dict)
     factors_by_user: dict[str, list[dict[str, object]]] = field(default_factory=dict)
+    authenticators: list[dict[str, object]] = field(
+        default_factory=lambda: [
+            {"key": "okta_email", "status": "ACTIVE", "settings": {"allowedFor": "any"}},
+            {"key": "phone_number", "status": "ACTIVE", "settings": {"allowedFor": "any"}},
+        ]
+    )
     # When set, every authorised API call fails with this (status, Okta error body).
     api_error: tuple[int, dict[str, object]] | None = None
     _token_counter: itertools.count[int] = field(default_factory=lambda: itertools.count(1))
@@ -143,6 +149,8 @@ class FakeOkta:
         if self.api_error is not None:
             return httpx.Response(self.api_error[0], json=self.api_error[1])
         path = request.url.path
+        if path == "/api/v1/authenticators":
+            return httpx.Response(200, json=self.authenticators)
         if path == "/api/v1/users":
             return httpx.Response(200, json=self.users)
         for suffix, data in (

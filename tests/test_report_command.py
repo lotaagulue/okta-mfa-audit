@@ -137,3 +137,22 @@ def test_invalid_thresholds_are_rejected(
     with pytest.raises(SystemExit) as exc:
         main(["report", "--out", str(tmp_path), *bad], environ=env, transport=org.transport())
     assert exc.value.code == 2
+
+
+def test_recovery_only_email_is_not_counted_as_mfa(
+    okta: FakeOkta, env: dict[str, str], capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    okta.authenticators = [
+        {"key": "okta_email", "status": "ACTIVE", "settings": {"allowedFor": "recovery"}}
+    ]
+    okta.add_user("00uE", "email@example.com", enrollments=("okta_password", "okta_email"))
+
+    code, _, _ = run(okta, env, capsys, "--out", str(tmp_path))
+
+    run_dir = only_run_dir(tmp_path)
+    summary = json.loads((run_dir / "summary.json").read_text())
+    assert code == 0
+    assert summary["counts"]["by_tier"]["no_mfa"] == 1
+    assert summary["authenticators_not_counted"] == {"okta_email": "allowed for recovery only"}
+    md = (run_dir / "report.md").read_text()
+    assert "okta\\_email: allowed for recovery only" in md

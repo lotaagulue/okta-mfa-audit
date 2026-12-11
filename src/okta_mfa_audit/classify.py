@@ -48,10 +48,15 @@ OKTA_VERIFY_FACTOR_METHODS: Mapping[str, str] = {
 
 
 def classify_user(
-    enrollments: Iterable[Mapping[str, Any]], factors: Iterable[Mapping[str, Any]]
+    enrollments: Iterable[Mapping[str, Any]],
+    factors: Iterable[Mapping[str, Any]],
+    *,
+    not_for_mfa: frozenset[str] = frozenset(),
 ) -> MfaPosture:
+    """``not_for_mfa``: authenticator keys the org doesn't allow for sign-in
+    (inactive, or allowedFor recovery/none); their enrollments are NOT_MFA."""
     ov_methods = _okta_verify_methods(factors)
-    classified = tuple(_enrollment(raw, ov_methods) for raw in enrollments)
+    classified = tuple(_enrollment(raw, ov_methods, not_for_mfa) for raw in enrollments)
     active = [e for e in classified if e.status == "ACTIVE"]
     return MfaPosture(
         tier=_tier(e.factor_class for e in active),
@@ -79,7 +84,9 @@ def _okta_verify_methods(factors: Iterable[Mapping[str, Any]]) -> tuple[str, ...
     return tuple(sorted(found))
 
 
-def _enrollment(raw: Mapping[str, Any], ov_methods: tuple[str, ...]) -> Enrollment:
+def _enrollment(
+    raw: Mapping[str, Any], ov_methods: tuple[str, ...], not_for_mfa: frozenset[str]
+) -> Enrollment:
     key = str(raw.get("key", ""))
     factor_class = AUTHENTICATOR_CLASSES.get(key, FC.UNKNOWN)
     methods: tuple[str, ...] = ()
@@ -87,6 +94,8 @@ def _enrollment(raw: Mapping[str, Any], ov_methods: tuple[str, ...]) -> Enrollme
         methods = ov_methods
         if "signed_nonce" in ov_methods:
             factor_class = FC.PHISHING_RESISTANT
+    if key in not_for_mfa:
+        factor_class = FC.NOT_MFA
     return Enrollment(
         key=key,
         type=str(raw.get("type", "")),

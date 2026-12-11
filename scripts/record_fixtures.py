@@ -79,6 +79,7 @@ def record() -> list[dict[str, Any]]:
         base_url=creds.org_url, auth=auth, timeout=30.0, event_hooks={"response": [capture]}
     ) as http:
         okta = OktaClient(http)
+        okta.get("/api/v1/authenticators")
         # Small page size so the recording exercises real Link-header pagination.
         users = list(okta.get_paged("/api/v1/users", params={"limit": "2"}))
         for user in users:

@@ -39,11 +39,12 @@ def test_success_reports_granted_scopes_and_api_reachability(
     code, out, _ = run(okta, env, capsys)
 
     assert code == 0
-    assert "okta.users.read" in out
+    assert "okta.users.read okta.authenticators.read" in out
     assert "DPoP" in out
-    [api_request] = okta.api_requests
-    assert api_request.url.path == "/api/v1/users"
-    assert api_request.url.params["limit"] == "1"
+    users, authenticators = okta.api_requests
+    assert users.url.path == "/api/v1/users"
+    assert users.url.params["limit"] == "1"
+    assert authenticators.url.path == "/api/v1/authenticators"
 
 
 def test_output_never_includes_user_data(
@@ -90,4 +91,5 @@ def test_forbidden_exits_2_and_points_at_scope_and_admin_role(
     assert "403" in err
     assert "E0000006" in err
     assert "okta.users.read" in err
+    assert "okta.authenticators.read" in err
     assert "admin role" in err.lower()

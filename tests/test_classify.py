@@ -125,3 +125,24 @@ def test_recorded_admin_has_no_notes() -> None:
         body("admin_only", "/authenticator-enrollments"), body("admin_only", "/factors")
     )
     assert posture.notes == ()
+
+
+def test_authenticator_not_usable_for_sign_in_is_not_counted_as_mfa() -> None:
+    posture = classify_user(
+        [enrollment("okta_password"), enrollment("okta_email"), enrollment("phone_number")],
+        [],
+        not_for_mfa=frozenset({"okta_email"}),
+    )
+    by_key = {e.key: e.factor_class for e in posture.enrollments}
+    assert by_key["okta_email"] is FactorClass.NOT_MFA
+    assert by_key["phone_number"] is FactorClass.PHISHABLE
+    assert posture.tier is PostureTier.PHISHABLE_ONLY
+
+
+def test_recovery_only_email_leaves_a_password_plus_email_user_with_no_mfa() -> None:
+    posture = classify_user(
+        [enrollment("okta_password"), enrollment("okta_email")],
+        [],
+        not_for_mfa=frozenset({"okta_email"}),
+    )
+    assert posture.tier is PostureTier.NO_MFA
